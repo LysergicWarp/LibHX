@@ -52,6 +52,7 @@ The same header, in a `.sx` source:
 | [`<hx/hw/sh2/cache.h>`](../api/cache_8h.html) | The SH-2's cache |
 | [`<hx/hw/sh2/frt.h>`](../api/frt_8h.html) | The SH-2's free-running timer |
 | [`<hx/hw/sh2/divu.h>`](../api/divu_8h.html) | The SH-2's divide unit |
+| [`<hx/hw/sh2/intc.h>`](../api/intc_8h.html) | The SH-2's interrupt controller |
 | [`<hx/hw/315/scu.h>`](../api/scu_8h.html) | The SCU |
 | [`<hx/hw/315/smpc.h>`](../api/smpc_8h.html) | The SMPC's parallel I/O registers: the lines of the two peripheral ports |
 | [`<hx/hw/315/vdp2.h>`](../api/hw_2include_2hx_2hw_2315_2vdp2_8h.html) | VDP2's memory and registers, with the bits of some of them |
