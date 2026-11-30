@@ -1,0 +1,86 @@
+/* void fatal_call(const char *message): hx_fatal, entered with every register at a value
+ * known here, so the screen's numbers are the same in every build. r4 is the message, as
+ * hx_fatal takes it. It does not return. */
+
+/* r15 as hx_fatal finds it, within the stack at the top of Work RAM-H */
+#define STACK 0x060FFF00
+
+        .section .text.fatal_call, "ax", @progbits
+
+        .align 2
+        .global _fatal_call
+        .type _fatal_call, @function
+_fatal_call:
+        /* No interrupt from here to hx_fatal */
+        stc     sr, r0
+        or      #0xF0, r0
+        ldc     r0, sr
+
+        /* hx_fatal is entered by an rte, which takes PC and then SR off the stack. So no
+         * register holds hx_fatal's address, and SR is one with interrupts open from level 11
+         * up, and T set */
+        mov.l   .Lstack, r15
+        mov.l   .Lfatal, r0
+        mov.l   r0, @r15
+        mov.l   .Lsr, r0
+        mov.l   r0, @(4, r15)
+
+        mov.l   .Lpr, r0
+        lds     r0, pr
+        mov.l   .Lgbr, r0
+        ldc     r0, gbr
+        mov.l   .Lmach, r0
+        lds     r0, mach
+        mov.l   .Lmacl, r0
+        lds     r0, macl
+
+        .irp    number, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0
+        mov.l   .Lr\number, r\number
+        .endr
+
+        rte
+        nop
+
+        .align 2
+.Lstack:
+        .long   STACK - 8
+.Lfatal:
+        .long   _hx_fatal
+.Lsr:
+        .long   0x000000A1
+.Lpr:
+        .long   0x06012344
+.Lgbr:
+        .long   0xCAFE0000
+.Lmach:
+        .long   0xFEDCBA98
+.Lmacl:
+        .long   0x76543210
+.Lr0:
+        .long   0x01234567
+.Lr1:
+        .long   0x89ABCDEF
+.Lr2:
+        .long   0x22222222
+.Lr3:
+        .long   0x33333333
+.Lr5:
+        .long   0x55555555
+.Lr6:
+        .long   0x66666666
+.Lr7:
+        .long   0x77777777
+.Lr8:
+        .long   0x88888888
+.Lr9:
+        .long   0x99999999
+.Lr10:
+        .long   0xAAAAAAAA
+.Lr11:
+        .long   0xBBBBBBBB
+.Lr12:
+        .long   0xCCCCCCCC
+.Lr13:
+        .long   0xDDDDDDDD
+.Lr14:
+        .long   0xEEEEEEEE

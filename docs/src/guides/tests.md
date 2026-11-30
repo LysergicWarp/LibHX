@@ -194,9 +194,14 @@ pass startup/high-stack: 28 rows
 | `report/bands-full` | The same with a full report |
 | `report/bands-own` | The same with the test's own rows, after `hx_test_end` |
 | `pad-temp/buttons` | `hx_test_pad_temp`: each button of the first port's pad on its own |
+| `fatal/call` | `hx_fatal`'s picture: the message, and the registers as they are at the call, each at a known value |
+| `fatal/with` | `hx_fatal_with`'s picture: a vector, a record's registers, and a message of more lines than fit, with a line that goes on in the next |
+| `fatal/bare` | The same with a null message and null registers |
+| `fatal/mode` | The same from a screen of 352 by 240, with null registers |
+| `fatal/dirty` | The same from a screen with a mosaic, a window, a scroll, a colour offset, colour calculation and the colour RAM's mode set |
 
-Every test but the `vdp2`, `text` and `report` ones ends with `hx_test_show`, so its disc
-shows its report on a console. `pad-temp/buttons` shows it from the start and after each
+Every test but the `vdp2`, `text`, `report` and `fatal` ones ends with `hx_test_show`, so its
+disc shows its report on a console. `pad-temp/buttons` shows it from the start and after each
 button: on a console the buttons are pressed by hand, in the order of its rows.
 
 ## More detail

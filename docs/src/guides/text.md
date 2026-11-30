@@ -130,7 +130,7 @@ HX_FONT:= unscii8
   or a `hx_text_t` with no `font`.
 - A program does not define `hx_font` itself. The link stops on a second definition.
 - A program that calls the text functions links the primary font, 784 bytes, whichever font
-  it shows.
+  it shows. One that calls `hx_fatal` links it too: [Fatal errors](fatal.md).
 
 ## A font of your own
 

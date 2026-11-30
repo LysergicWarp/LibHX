@@ -66,7 +66,8 @@ HX_CART_JOIN:= 1
 HX_FONT:= unscii8
 ```
 
-The primary font, `hx_font`: the font a text call takes when it is given none.
+The primary font, `hx_font`: the font a text call takes when it is given none, and the font of
+the [fatal error screen](../guides/fatal.md).
 
 | Value | Font |
 | --- | --- |

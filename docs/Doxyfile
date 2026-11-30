@@ -35,10 +35,12 @@ OPTIMIZE_OUTPUT_FOR_C = YES
 JAVADOC_AUTOBRIEF     = YES
 EXTRACT_ALL           = YES
 
-# The static inline calls read as plain ones, which @copydoc can name. The register maps' layout
-# checks are not listed.
+# The static inline calls read as plain ones, which @copydoc can name. An attribute is left
+# out: a call's comment says what its own means, and a type with one is listed under its own
+# name. The register maps' layout checks are not listed.
 MACRO_EXPANSION       = YES
 EXPAND_ONLY_PREDEF    = YES
-PREDEFINED            = static=
+PREDEFINED            = static= \
+                        "__attribute__(x)="
 EXCLUDE_SYMBOLS       = hx_priv_* HX_PRIV_* HX_MAP_AT
 GENERATE_TREEVIEW     = YES

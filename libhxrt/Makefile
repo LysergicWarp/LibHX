@@ -4,6 +4,8 @@ include ../build/flags.mk
 
 HX_LIB_SOURCES:= \
 	cart.c \
+	fatal.c \
+	fatal_entry.sx \
 	memcmp.c \
 	memcpy.c \
 	memmove.c \

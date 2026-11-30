@@ -12,6 +12,7 @@
 
 - [Startup and memory](guides/memory.md)
 - [The cartridge](guides/cartridge.md)
+- [Fatal errors](guides/fatal.md)
 - [VDP2](guides/vdp2.md)
 - [Text](guides/text.md)
 - [Fixed-point math](guides/math.md)
@@ -30,6 +31,7 @@
 
 - [The build](in-depth/build.md)
 - [Startup and the linker script](in-depth/startup.md)
+- [The fatal error screen](in-depth/fatal.md)
 - [The disc image](in-depth/disc.md)
 - [Inside a library](in-depth/library.md)
 - [The test flow](in-depth/tests.md)

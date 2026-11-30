@@ -52,6 +52,7 @@ The memory comes as runs, each an address and a size:
 #include <stdint.h>
 
 #include <hx/cart.h>
+#include <hx/fatal.h>
 
 static void
 no_cartridge(const hx_cart_t *found, void *context)
@@ -59,10 +60,9 @@ no_cartridge(const hx_cart_t *found, void *context)
         (void)context;
 
         if (found->size == 0) {
-                /* Say that the game needs the 4 Mbyte RAM cartridge */
-        } else {
-                /* Say that the cartridge in the slot is too small */
+                hx_fatal("This game needs the 4 Mbyte\nRAM cartridge");
         }
+        hx_fatal("The RAM cartridge in the slot\nis too small");
 }
 
 int
@@ -82,12 +82,9 @@ main(void)
 
 - With 4 Mbytes there, the call returns and the code after it can count on the memory.
 - With less, it calls the program's function, which is told what was found.
+- `hx_fatal` ends the program on a screen with the message: [Fatal errors](fatal.md).
 - If the function returns, the call stops in a loop.
 - The size is in bytes. A program that asks for `HX_CART_1MB` passes with either cartridge.
-
-> [!NOTE]
-> hx draws no text yet. The function can show a colour, with
-> [the back screen](vdp2.md#a-colour-on-screen).
 
 ## The disc's header
 
