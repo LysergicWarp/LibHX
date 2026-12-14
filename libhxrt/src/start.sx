@@ -1,12 +1,14 @@
 /* The program's first instructions, where the BIOS enters the file it loaded.
  *
  * The BIOS leaves its own vector table in place, interrupts open at the SH-2, and the stack
- * the disc's header names or one of its own. All of that but the stack is main's to find. */
+ * the disc's header names or one of its own. The table gets the SDK's entries, and the stack
+ * is set. The rest is main's to find. */
 
 #include <hx/cart.h>
 #include <hx/hw/315/scu.h>
 #include <hx/hw/sh2/cache.h>
 
+#include "fatal_record.inc"
 #include "layout.h"
 
 /* The cartridge slot, past the cache: its ID byte, and where a RAM cartridge takes the word
@@ -146,14 +148,24 @@ _hx_start:
         mov.l   r2, @(HX_CART_RUNS + HX_CART_RUN_SIZE, r4)
 .Lcart_end:
 
+        /* The vector table's entries, once the zeroed data they read is zeroed */
+        mov.l   .Lexception_install, r0
+        jsr     @r0
+        nop
+
         mov.l   .Lmain, r0
         jsr     @r0
         nop
 
-        /* main has returned */
-.Lstop:
-        bra     .Lstop
-        nop
+        /* main has returned: the fatal error screen, with the registers as main left them.
+         * PR is still this address, so it is the screen's PC and PR, and no register is
+         * taken for a jump to hx_fatal */
+        hx_priv_fatal_record
+        mov.l   .Lreturned, r4
+        mov.l   .Lscreen, r0
+        mov     r15, r5
+        jmp     @r0
+        mov     #0, r6
 
 /* Sets a RAM cartridge up, in the order of Sega's manual for it: the word 1 to the set-up
  * address, then the A-Bus's set register and its refresh register. The set register is
@@ -276,5 +288,16 @@ _hx_start:
         .long   CART_MIRROR
 .Lcart_pattern:
         .long   CART_PATTERN
+.Lexception_install:
+        .long   _hx_priv_exception_install
 .Lmain:
         .long   _main
+.Lreturned:
+        .long   .Lreturned_text
+.Lscreen:
+        .long   _hx_priv_fatal_screen
+
+        .section .rodata.hx_start, "a", @progbits
+
+.Lreturned_text:
+        .asciz  "main returned"

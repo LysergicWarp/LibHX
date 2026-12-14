@@ -72,7 +72,7 @@ typedef void hx_cart_short_t(const hx_cart_t *found, void *context);
  * count on it.
  *
  * With less memory it calls handler, once, for the program to say so on screen. If handler
- * returns, the call stops in a loop, as a return from main does. A size of 0 always returns.
+ * returns, the call stops in a loop. A size of 0 always returns.
  *
  * handler is a function. It is not checked for a null pointer. */
 void hx_cart_require(uint32_t size, hx_cart_short_t *handler, void *context);

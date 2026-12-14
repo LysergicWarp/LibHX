@@ -1,0 +1,30 @@
+/* void abort(void): the fatal error screen, with the registers as they are at the call. The
+ * record is made here and not by a call of hx_fatal, so r4 on the screen is the caller's and
+ * no message's address. */
+
+#include "fatal_record.inc"
+
+        .section .text.abort, "ax", @progbits
+
+        .align 2
+        .global _abort
+        .type _abort, @function
+_abort:
+        hx_priv_fatal_record
+
+        mov.l   .Lmessage, r4
+        mov.l   .Lscreen, r0
+        mov     r15, r5
+        jmp     @r0
+        mov     #0, r6
+
+        .align 2
+.Lmessage:
+        .long   .Ltext
+.Lscreen:
+        .long   _hx_priv_fatal_screen
+
+        .section .rodata.abort, "a", @progbits
+
+.Ltext:
+        .asciz  "abort"

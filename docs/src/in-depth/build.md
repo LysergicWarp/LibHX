@@ -84,9 +84,9 @@ do, into two things:
   files whatever a program picks, as the libraries are.
 - That object's definition of `hx_font` is an ordinary one. A second definition, in the
   program, stops the link.
-- What nothing reaches is dropped, as everywhere: a program that calls neither a text function
-  nor the [fatal error screen](fatal.md) holds no font, and a font that is not named holds no
-  bytes.
+- What nothing reaches is dropped, as everywhere: a font that is not named holds no bytes.
+  The primary font is in every program: startup's entries for the SH-2's exceptions end on
+  the [fatal error screen](fatal.md), which is in that font.
 
 ## What is built anew
 

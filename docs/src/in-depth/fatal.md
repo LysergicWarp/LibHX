@@ -1,7 +1,7 @@
 # The fatal error screen
 
-What `hx_fatal` and `hx_fatal_with` do between the call and the screen.
-[Fatal errors](../guides/fatal.md) is the short form.
+What `hx_fatal` and `hx_fatal_with` do between the call and the screen, and how an exception
+comes to it. [Fatal errors](../guides/fatal.md) is the short form.
 
 ## What a call does
 
@@ -23,6 +23,71 @@ font and writes the chip through the [register maps](../guides/registers.md).
 
 `hx_fatal` runs on the stack it is called on, and takes under 256 bytes of it, the record
 among them.
+
+`abort` and a return from `main` make the record as `hx_fatal` does, with a message of their
+own. Neither takes a register for it: R4 on the screen is the caller's, and for `main` R0 is
+what it returned.
+
+## The vector table's entries
+
+Startup puts an entry on every vector from 4 to 127 of the first SH-2's table, but the NMI's
+(`libhxrt/src/exception.sx`). The table is the one VBR points at, the BIOS's own.
+
+1. The SH-2 has put SR and PC on the stack.
+2. The entry puts the other registers below them, the vector's number first and R0 last. The
+   stack then holds the record, with no copy.
+3. R15 in the record is the stack pointer ahead of the SH-2's two stores.
+4. SR's mask goes to 15. An exception leaves it as it was.
+5. The screen is shown, with a message for the vector.
+
+| Vector | What | Message |
+| --- | --- | --- |
+| 4 | General illegal instruction | `Illegal instruction` |
+| 6 | Slot illegal instruction | `Illegal instruction in a delay slot` |
+| 9 | CPU address error | `Address error` |
+| 10 | DMA address error | `DMA address error` |
+| 11 | NMI | None: the BIOS's entry stays, the reset button |
+| Every other | Traps, interrupts, the vectors the SH-2 keeps to itself | `No handler for this vector` |
+
+- An entry is 6 bytes. All of them, with the code they share, take under 1 kbyte of the
+  program.
+- Every program holds them, so every program holds the screen and the primary font as well:
+  about 3.8 kbytes in all.
+- A program's own handler goes on a vector in place of the entry.
+- The BIOS's stubs for the SCU's interrupts are among the entries replaced. A routine given to
+  the BIOS's `SYS_SETUINT` is not reached.
+- The second SH-2's table is left as it is.
+
+### A stack pointer that is no multiple of 4
+
+The SH-2 stores SR and PC as longs. With R15 no multiple of 4 those two stores are address
+errors themselves, whatever the exception was, and the SH-2 goes on to the address error's
+vector once they are done (SH7604 Hardware Manual, section 4.8.3).
+
+- The address error's entry stores R0 below R15 a byte at a time, which is an address error at
+  no address. With R0 free it masks the interrupts, reads R15's low two bits, and builds the
+  record from the multiple of 4 below R15.
+- R15 is a stack pointer all through the entry. An interrupt that comes ahead of the mask
+  stores at it, and comes to the entry again.
+- The message has two more lines: `R15 is no multiple of 4` and
+  `PC and SR are not to be trusted`.
+- R15 on the screen has its low bits. It is the stack pointer ahead of the address error's
+  two stores: 8 below the one at an exception that came first.
+- PC and SR are what the memory holds at the stack pointer with its low bits cleared. The
+  manual has what the SH-2 stores there undefined.
+
+> [!NOTE]
+> What a console stores there is unknown. Beetle Saturn stores SR and PC, as for an exception
+> on a stack pointer that is a multiple of 4.
+
+### An exception with the screen under way
+
+The screen's code can come to an exception itself: where the program has written over it, for
+one. A second screen would come to it again.
+
+- A byte says the screen is under way. It is set when the screen starts, and never cleared.
+- An entry that finds it set shows no text: VDP2's registers are written as for the screen,
+  and the back screen alone is shown, in red.
 
 ## VDP2
 
@@ -55,7 +120,7 @@ blank at all, the call writes after a count of reads, some frames long, so it do
 | --- | --- |
 | 1 | `hx fatal` |
 | 3 to 6 | The message |
-| 8 | `VECTOR` and the vector's low 8 bits as 2 digits, for `hx_fatal_with` alone |
+| 8 | `VECTOR` and the vector's low 8 bits as 2 digits, for `hx_fatal_with` and for an exception |
 | 10 | PC and SR |
 | 11 | PR and GBR |
 | 12 | MACH and MACL |

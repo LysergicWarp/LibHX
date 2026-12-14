@@ -9,9 +9,10 @@ single objects go to Work RAM-L by name. `<string.h>` copies and fills memory.
 - The cache purged and on.
 - Every object without an initial value zeroed, and every other holding its own.
 - A RAM cartridge set up, when one is in the slot: [The cartridge](cartridge.md).
-- The vector table, GBR and the interrupt masks as the BIOS left them.
+- The SH-2's exceptions sent to the fatal error screen: [Fatal errors](fatal.md#exceptions).
+- GBR and the interrupt masks as the BIOS left them.
 
-`main` takes no arguments. If it returns, startup stops in a loop.
+`main` takes no arguments. If it returns, the program ends on the fatal error screen.
 
 > [!NOTE]
 > No constructor or destructor of a static object is run yet. A program with one does not link.

@@ -3,7 +3,9 @@
 include ../build/flags.mk
 
 HX_LIB_SOURCES:= \
+	abort.sx \
 	cart.c \
+	exception.sx \
 	fatal.c \
 	fatal_entry.sx \
 	memcmp.c \

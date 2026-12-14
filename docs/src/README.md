@@ -1,9 +1,9 @@
 # LibHX
 
 hx is a Sega Saturn SDK in C, with SH-2 assembly on its hot paths. It is in early development.
-The math library, the runtime's startup with the RAM cartridge, its fatal error screen, the C
-library's memory functions, VDP2's start with its back screen and tile screens, and text on a
-tile screen are the code so far.
+The math library, the runtime's startup with the RAM cartridge, its fatal error screen with
+the SH-2's exceptions sent to it, the C library's memory functions and `abort`, VDP2's start
+with its back screen and tile screens, and text on a tile screen are the code so far.
 
 ## Libraries
 

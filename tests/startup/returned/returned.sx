@@ -1,0 +1,90 @@
+/* int main(void): closes the report, then returns with every register at a value known here,
+ * so the numbers of the fatal error screen it ends on are the same in every build. r0 is
+ * what it returns.
+ *
+ * It returns by an rte, which takes the address and then SR off the stack. So PR is a value
+ * known here too, where a main in C leaves the address it returns to, and SR is one with
+ * interrupts open from level 11 up, and T set. */
+
+        .section .text.main, "ax", @progbits
+
+        .align 2
+        .global _main
+        .type _main, @function
+_main:
+        sts.l   pr, @-r15
+        mov.l   .Lreport, r0
+        jsr     @r0
+        nop
+
+        /* No interrupt from here on */
+        stc     sr, r0
+        or      #0xF0, r0
+        ldc     r0, sr
+
+        /* The address main returns to, below the SR it returns with. r15 is as main found
+         * it once the two are taken */
+        mov.l   @r15+, r1
+        mov.l   .Lsr, r0
+        mov.l   r0, @-r15
+        mov.l   r1, @-r15
+
+        mov.l   .Lpr, r0
+        lds     r0, pr
+        mov.l   .Lgbr, r0
+        ldc     r0, gbr
+        mov.l   .Lmach, r0
+        lds     r0, mach
+        mov.l   .Lmacl, r0
+        lds     r0, macl
+
+        .irp    number, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0
+        mov.l   .Lr\number, r\number
+        .endr
+
+        rte
+        nop
+
+        .align 2
+.Lreport:
+        .long   _returned_report
+.Lsr:
+        .long   0x000000A1
+.Lpr:
+        .long   0x06012344
+.Lgbr:
+        .long   0xCAFE0000
+.Lmach:
+        .long   0xFEDCBA98
+.Lmacl:
+        .long   0x76543210
+.Lr0:
+        .long   0x01234567
+.Lr1:
+        .long   0x89ABCDEF
+.Lr2:
+        .long   0x22222222
+.Lr3:
+        .long   0x33333333
+.Lr4:
+        .long   0x44444444
+.Lr5:
+        .long   0x55555555
+.Lr6:
+        .long   0x66666666
+.Lr7:
+        .long   0x77777777
+.Lr8:
+        .long   0x88888888
+.Lr9:
+        .long   0x99999999
+.Lr10:
+        .long   0xAAAAAAAA
+.Lr11:
+        .long   0xBBBBBBBB
+.Lr12:
+        .long   0xCCCCCCCC
+.Lr13:
+        .long   0xDDDDDDDD
+.Lr14:
+        .long   0xEEEEEEEE

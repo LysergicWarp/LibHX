@@ -6,8 +6,12 @@
  *
  * The BIOS loads the program to Work RAM-H and enters it at startup. Startup sets the stack,
  * turns the cache on, clears the zeroed data, copies the initial values that belong outside
- * Work RAM-H, looks into the cartridge slot, and calls main without arguments. A return from
- * main stops in a loop.
+ * Work RAM-H, looks into the cartridge slot, puts its entries in the vector table, and calls
+ * main without arguments.
+ *
+ * A return from main ends on the fatal error screen (<hx/fatal.h>), with the message "main
+ * returned" and the registers as main left them: R0 is what it returned, and PC and PR are
+ * the address in startup it returned to.
  *
  * main finds:
  *   - the stack pointer at the stack's end
@@ -15,8 +19,12 @@
  *   - every object without an initial value zeroed, and every other holding its own
  *   - a RAM cartridge set up, when one is in the slot, and what was found there kept
  *     (<hx/cart.h>)
- *   - the vector table, GBR and the interrupt masks of the SH-2 and the SCU as the BIOS left
- *     them. The table is the BIOS's own, and the SH-2's mask is open.
+ *   - an entry of the SDK's on every vector from 4 to 127 but the NMI's, each of which ends
+ *     on the fatal error screen. The table is the BIOS's own still, where VBR points, and
+ *     the NMI's entry is the BIOS's: the reset button. The BIOS's routine for the SCU's
+ *     interrupts is on no vector.
+ *   - GBR and the interrupt masks of the SH-2 and the SCU as the BIOS left them. The SH-2's
+ *     mask is open.
  *
  * Startup is entered once, by the BIOS. The initial values in Work RAM-H are the loaded file's
  * own bytes, so a second entry would find them as the program left them.

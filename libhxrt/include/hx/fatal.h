@@ -24,7 +24,7 @@ extern "C" {
  *     starts a line, and a line of more than 36 characters goes on in the next. What is past
  *     the fourth line is not shown. A code the font does not hold shows the font's fallback
  *     glyph, or nothing where the fallback is none of the font's glyphs.
- *   - The vector's number, for hx_fatal_with alone.
+ *   - The vector's number, for hx_fatal_with and for an exception.
  *   - PC, SR, PR, GBR, MACH and MACL, then R0 to R15, each as 8 hexadecimal digits.
  *
  * The picture is 224 lines of 320 pixels, without interlace, whatever the screen mode was. The
@@ -43,7 +43,29 @@ extern "C" {
  * A call stops the CPU it is made on, and nothing else: DMA, the SCU's DSP, the sound CPU and
  * the second SH-2 are left as they are. It may be made anywhere on the first SH-2, in an
  * interrupt handler too. Made on the second SH-2 it stops that one alone, and the first runs
- * on. */
+ * on.
+ *
+ * The first SH-2 comes to the screen without a call too. Startup puts an entry on every
+ * vector from 4 to 127 but the NMI's (<hx/start.h>), and each shows the vector's number, the
+ * registers the exception or the interrupt came over, and a message:
+ *   - "Illegal instruction", vector 4. PC is the instruction's address.
+ *   - "Illegal instruction in a delay slot", vector 6. PC is where the branch ahead of it
+ *     goes.
+ *   - "Address error", vector 9, and "DMA address error", vector 10. PC is past the
+ *     instruction the SH-2 came from.
+ *   - "No handler for this vector", for every other: a trap, an interrupt, a vector the
+ *     SH-2 keeps to itself. PC is past the instruction the SH-2 came from.
+ *
+ * PC and SR are the two the SH-2 stored, and R15 is the stack pointer ahead of those two
+ * stores. With R15 no multiple of 4 the SH-2 cannot store them, whatever the exception was,
+ * and comes to the address error's vector. The message then has two more lines that say so.
+ * R15 is the stack pointer ahead of the address error's own two stores, and PC and SR are
+ * what the memory at the stack holds.
+ *
+ * abort (<stdlib.h>) and a return from main end on the screen as well.
+ *
+ * An exception with the screen under way gets no second screen: it would come again from the
+ * second as it did from the first. The back screen alone is shown then, in red. */
 
 /** The SH-2's registers at an error, for hx_fatal_with.
  *
@@ -80,8 +102,8 @@ typedef struct {
 void hx_fatal(const char *message) __attribute__((noreturn));
 
 /** Shows the fatal error screen with a message, a vector's number and the registers given, and
- * never returns. It is for an exception's handler, which has the registers the exception
- * interrupted.
+ * never returns. It is for a program's own handler of an exception, which has the registers
+ * the exception interrupted.
  *
  * A null message shows none. With null registers no vector and no register shows. */
 void hx_fatal_with(const char *message, const hx_fatal_registers_t *registers)

@@ -13,10 +13,16 @@ The BIOS loads the program to Work RAM-H and enters it at its first byte, which 
 3. zeroes every object without an initial value
 4. copies the initial values that belong in Work RAM-L to their places
 5. reads the cartridge slot's ID byte, and sets a RAM cartridge up when it is one's
-6. calls `main`, and stops in a loop if it returns
+6. puts the SDK's entries in the vector table
+7. calls `main`, and ends on the [fatal error screen](fatal.md) if it returns
 
-The vector table, GBR and the interrupt masks of the SH-2 and the SCU stay as the BIOS left
-them. The table is the BIOS's own, and the SH-2's mask is open.
+The vector table is the BIOS's own still, where VBR points. Every vector from 4 to 127 but
+the NMI's gets an entry that ends on the fatal error screen:
+[the vector table's entries](fatal.md#the-vector-tables-entries). An exception ahead of that
+step finds the BIOS's entries.
+
+GBR and the interrupt masks of the SH-2 and the SCU stay as the BIOS left them. The SH-2's
+mask is open.
 
 Startup is entered once. The initial values in Work RAM-H are the loaded file's own bytes, so a
 second entry would find them as the program left them.

@@ -1,7 +1,7 @@
 # Fatal errors
 
 `hx_fatal` ends a program on a screen of text: a message, and the SH-2's registers as they
-are at the call.
+are at the call. The SH-2's exceptions, `abort` and a return from `main` end on it too.
 
 ```c
 #include <stddef.h>
@@ -41,15 +41,15 @@ The program above, built at `-O2`, shows:
 
 
 
-  PC   0600418E    SR   00000000
-  PR   0600418E    GBR  00000000
+  PC   060041EA    SR   00000001
+  PR   060041EA    GBR  00000000
   MACH 00000000    MACL 00000000
 
-  R0   06004184    R8   00000000
-  R1   06004198    R9   00000000
-  R2   00200000    R10  00000000
-  R3   06004B04    R11  00000000
-  R4   0600479C    R12  00000000
+  R0   060041E0    R8   00000000
+  R1   060041F4    R9   00000000
+  R2   0600452C    R10  00000000
+  R3   00000000    R11  00000000
+  R4   06004CB8    R12  00000000
   R5   24FFFFFF    R13  00000000
   R6   00000000    R14  00000000
   R7   00000000    R15  060FFFFC
@@ -61,18 +61,92 @@ The program above, built at `-O2`, shows:
   function holds that address.
 - SR is the status register at the call, ahead of the mask.
 - R15 is the stack pointer at the call. R4 is the message's address.
-- The text is in the [primary font](text.md#the-primary-font), white on blue. A program that
-  calls `hx_fatal` links that font.
+- The text is in the [primary font](text.md#the-primary-font), white on blue. Every program
+  links that font.
+
+## Exceptions
+
+The SH-2's exceptions end on the same screen, with no call in the program:
+
+```c
+#include <stdint.h>
+
+static uint32_t packet[4];
+
+int
+main(void)
+{
+        /* The packet as bytes, by a pointer the compiler cannot follow */
+        uint8_t * volatile bytes = (uint8_t *)packet;
+        uint32_t * const length = (uint32_t *)(void *)(bytes + 2);
+
+        /* A long stored at an address that is no multiple of 4 */
+        *length = 12;
+
+        for (;;) {
+        }
+}
+```
+
+Built at `-O2`, it shows:
+
+```
+  hx fatal
+
+  Address error
+
+
+
+
+  VECTOR 09
+
+  PC   060041F0    SR   00000001
+  PR   060040B4    GBR  00000000
+  MACH 00000000    MACL 00000000
+
+  R0   060041E0    R8   00000000
+  R1   06005096    R9   00000000
+  R2   0000000C    R10  00000000
+  R3   00000000    R11  00000000
+  R4   060050A4    R12  00000000
+  R5   24FFFFFF    R13  00000000
+  R6   00000000    R14  00000000
+  R7   00000000    R15  060FFFFC
+```
+
+- The registers are the ones the exception came over. R1 is the address stored at, and R2
+  the 12.
+- PC is past the store. The link map says which function holds it.
+- R15 is the stack pointer ahead of the exception.
+
+| Message | Vector | PC |
+| --- | --- | --- |
+| `Illegal instruction` | 4 | The instruction |
+| `Illegal instruction in a delay slot` | 6 | Where the branch ahead of it goes |
+| `Address error` | 9 | Past the instruction the SH-2 came from |
+| `DMA address error` | 10 | Past the instruction the SH-2 came from |
+| `No handler for this vector` | Every other but the NMI's | Past the instruction the SH-2 came from |
+
+- The last is a trap or an interrupt that the program has given no handler.
+- The NMI is the reset button, and stays the BIOS's.
+
+## abort and main
+
+- `abort`, of `<stdlib.h>`, ends on the screen with the message `abort` and the registers as
+  they are at the call. The compiler calls it for `__builtin_trap`.
+- A return from `main` ends on it with `main returned`. R0 is what `main` returned.
+
+## A handler of your own
 
 `hx_fatal_with` shows a vector's number and the registers of a record in place of the ones at
-the call. It is for an exception's handler, which has the registers the exception interrupted.
-
-> [!NOTE]
-> hx does not send the SH-2's exceptions to this screen yet.
+the call. It is for a program's own handler of an exception, which has the registers the
+exception interrupted.
 
 ## More detail
 
-- API: [`<hx/fatal.h>`](../api/fatal_8h.html).
+- API: [`<hx/fatal.h>`](../api/fatal_8h.html), and [`<stdlib.h>`](../api/stdlib_8h.html) for
+  `abort`.
 - [Switches](../reference/switches.md#hx_font): `HX_FONT`, the font of the screen.
 - [The fatal error screen](../in-depth/fatal.md): what a call writes to VDP2, the screen's
-  places, and what goes on running behind it.
+  places, the entries of the vector table, a stack pointer that is no multiple of 4, and what
+  goes on running behind the screen.

@@ -1,0 +1,179 @@
+/* The entries of the first SH-2's vectors. Startup puts one on every vector of the table but
+ * the NMI's, and each ends on the fatal error screen, with the registers that the exception or
+ * the interrupt came over.
+ *
+ * The SH-2 has put SR and PC on the stack by then. An entry puts the others below them, the
+ * vector first and r0 last, and the stack is then the record the screen takes
+ * (hx_fatal_registers_t). */
+
+#include "fatal_record.inc"
+#include "vectors.h"
+
+/* The bytes of one entry of .Lentries, which the install counts by */
+#define ENTRY_SIZE 6
+
+        .section .text.hx_priv_exception, "ax", @progbits
+
+/* An entry for each vector from HX_VECTOR_FIRST to HX_VECTOR_LAST, one after another. r0 goes
+ * to the vector's place in the record, and the vector's number to r0. The NMI's and the CPU
+ * address error's are here to keep the count, and no vector gets them */
+        .align 2
+.Lentries:
+        .set    .Lvector, HX_VECTOR_FIRST
+        .rept   HX_VECTOR_LAST - HX_VECTOR_FIRST + 1
+        mov.l   r0, @-r15
+        bra     .Lrecord
+        mov     #.Lvector, r0
+        .set    .Lvector, .Lvector + 1
+        .endr
+
+/* The CPU address error's entry. With r15 no multiple of 4 the SH-2's own two stores are
+ * address errors, whatever the exception was, and it comes here once they are done. A long
+ * stored at that r15 would be one more.
+ *
+ * So r0 goes below r15 a byte at a time, which is an address error at no address. With r0
+ * free the interrupts are masked, r15's low two bits are read, and r0's four bytes move to
+ * the vector's place, at the multiple of 4 below the SH-2's stores. The bits go on in r0,
+ * above the vector's number.
+ *
+ * r15 is a stack pointer all the way. An interrupt ahead of the mask stores at it as any
+ * other would, and with r15 no multiple of 4 comes here again. The 4 bytes below r15 are left
+ * as they are: PC is read at the multiple of 4 below r15, up to 3 bytes under it */
+.Laddress:
+        add     #-4, r15
+        mov.b   r0, @-r15
+        shlr8   r0
+        mov.b   r0, @-r15
+        shlr8   r0
+        mov.b   r0, @-r15
+        shlr8   r0
+        mov.b   r0, @-r15
+
+        stc     sr, r0
+        or      #HX_PRIV_SR_MASK, r0
+        ldc     r0, sr
+
+        mov     r15, r0
+        and     #3, r0
+        cmp/eq  #1, r0
+        bt      .Lone
+        cmp/eq  #2, r0
+        bt      .Ltwo
+        cmp/eq  #3, r0
+        bt      .Lthree
+
+        /* A multiple of 4: the bytes are r0 as a long, one place low */
+        mov.l   @r15+, r0
+        mov.l   r0, @r15
+        bra     .Lrecord
+        mov     #HX_VECTOR_ADDRESS, r0
+
+/* r0's four bytes from r15, which is bits past a multiple of 4, up to the multiple of 4 above
+ * them, and r15 there. The last byte goes first, as the two places overlap */
+        .macro  settle bits
+        .irp    byte, 3, 2, 1, 0
+        mov.b   @(\byte, r15), r0
+        mov.b   r0, @(\byte + 4 - \bits, r15)
+        .endr
+        add     #(4 - \bits), r15
+        .endm
+
+.Lone:
+        settle  1
+        bra     .Lmisaligned
+        mov     #1, r0
+
+.Ltwo:
+        settle  2
+        bra     .Lmisaligned
+        mov     #2, r0
+
+.Lthree:
+        settle  3
+        mov     #3, r0
+
+.Lmisaligned:
+        shll8   r0
+        add     #HX_VECTOR_ADDRESS, r0
+
+/* r15 is at the vector's place, which holds r0 as it was. r0 is the vector's number, and above
+ * its 8 bits the low two bits r15 had */
+.Lrecord:
+        sts.l   macl, @-r15
+        sts.l   mach, @-r15
+        stc.l   gbr, @-r15
+        sts.l   pr, @-r15
+        /* r15's place is filled below */
+        add     #-4, r15
+        .irp    register, r14, r13, r12, r11, r10, r9, r8, r7, r6, r5, r4, r3, r2, r1
+        mov.l   \register, @-r15
+        .endr
+
+        /* r0 as it was goes from the vector's place to its own, and the vector's number takes
+         * the place */
+        mov     r15, r1
+        add     #(HX_FATAL_REGISTERS_VECTOR - 4), r1
+        mov.l   @r1, r2
+        mov.l   r2, @-r15
+        extu.b  r0, r2
+        mov.l   r2, @r1
+
+        /* r15 ahead of the SH-2's two stores: the address past the record, with the low bits
+         * it had. They are the screen's second argument too */
+        mov     r0, r5
+        shlr8   r5
+        mov     r15, r0
+        add     #HX_FATAL_REGISTERS_T_SIZE, r0
+        add     r5, r0
+        mov.l   r0, @(HX_FATAL_REGISTERS_R + (15 * 4), r15)
+
+        /* An exception leaves SR's mask as it was */
+        stc     sr, r0
+        or      #HX_PRIV_SR_MASK, r0
+        ldc     r0, sr
+
+        mov.l   .Lexception, r0
+        jmp     @r0
+        mov     r15, r4
+
+        .align 2
+.Lexception:
+        .long   _hx_priv_exception
+
+/* void hx_priv_exception_install(void): the entries into the vector table, for startup. The
+ * table is the one VBR points at. The NMI's vector is left as it is */
+
+/* count entries from r2 on into the vectors from r1 on. r3 is the count's own. The count is
+ * given without a space in it, which would part it in two */
+        .macro  install count
+        mov     #\count, r3
+1:
+        mov.l   r2, @r1
+        add     #4, r1
+        dt      r3
+        bf/s    1b
+        add     #ENTRY_SIZE, r2
+        .endm
+
+        .align 2
+        .global _hx_priv_exception_install
+        .type _hx_priv_exception_install, @function
+_hx_priv_exception_install:
+        stc     vbr, r1
+        mov.l   .Lentries_at, r2
+        add     #(HX_VECTOR_FIRST * 4), r1
+        install (HX_VECTOR_NMI-HX_VECTOR_FIRST)
+        add     #4, r1
+        add     #ENTRY_SIZE, r2
+        install (HX_VECTOR_LAST-HX_VECTOR_NMI)
+
+        stc     vbr, r1
+        mov.l   .Laddress_at, r2
+        rts
+        mov.l   r2, @(HX_VECTOR_ADDRESS * 4, r1)
+
+        .align 2
+.Lentries_at:
+        .long   .Lentries
+.Laddress_at:
+        .long   .Laddress

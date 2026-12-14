@@ -21,13 +21,16 @@ main(void)
         hx_test_equal("sin", (uint32_t)hx_sin(HX_DEG(90)), HX_FIX14(1));
         hx_test_end();
         hx_test_show();
-        return 0;
+        for (;;) {
+        }
 }
 ```
 
 - `hx_test_equal` adds a row, which passes when the two numbers are the same.
 - `hx_test_end` closes the report.
 - `hx_test_show` puts the report on screen, for [a run on a console](#see-the-report-on-a-console).
+- The loop keeps it there. A return from `main` ends on the
+  [fatal error screen](fatal.md#abort-and-main).
 
 A value that is only to be read, with nothing to pass or fail, is a note:
 
@@ -168,11 +171,13 @@ pass startup/high-stack: 28 rows
 | --- | --- |
 | `startup/high-stack` | What `main` finds, with the stack at the top of Work RAM-H |
 | `startup/low-stack` | The same with the stack below the program |
+| `startup/returned` | The fatal error screen a return from `main` ends on: its message, and the registers as `main` left them |
 | `cartridge/none` | What startup finds in the cartridge slot, and `hx_cart_require`, with no cartridge |
 | `cartridge/backup` | The same with a backup memory cartridge |
 | `cartridge/1mb`, `cartridge/4mb` | The same with each RAM cartridge, and that its memory holds |
 | `cartridge/1mb-joined`, `cartridge/4mb-joined` | The same with `HX_CART_JOIN` set |
 | `libc/memory` | `memcpy`, `memmove`, `memset` and `memcmp`, at every length up to 72 bytes and every alignment |
+| `libc/abort` | `abort`'s picture: its message, and the registers as they are at the call, each at a known value |
 | `math/cxx` | The math headers from C++, linked against the archive |
 | `vdp2/back-color` | VDP2's start and screen mode, and the back screen in one colour with the border in it too |
 | `vdp2/back-lines` | The same with a colour for each line, and a black border |
@@ -199,10 +204,19 @@ pass startup/high-stack: 28 rows
 | `fatal/bare` | The same with a null message and null registers |
 | `fatal/mode` | The same from a screen of 352 by 240, with null registers |
 | `fatal/dirty` | The same from a screen with a mosaic, a window, a scroll, a colour offset, colour calculation and the colour RAM's mode set |
+| `exception/vectors` | The vector table as `main` finds it: the SDK's entries, and the BIOS's on the NMI's vector |
+| `exception/illegal` | The fatal error screen an undefined code ends on: the message, the vector, PC at the code, and the registers the exception came over, each at a known value |
+| `exception/slot` | The same for an undefined code in a branch's delay slot, with PC where the branch goes |
+| `exception/trap` | The same for a trap whose vector has no handler |
+| `exception/address` | The same for a long stored at an address that is no multiple of 4 |
+| `exception/address-one`, `exception/address-two`, `exception/address-three` | The same for a trap taken with the stack pointer at 1, 2 and 3 past a multiple of 4 |
+| `exception/dma` | The same for the DMA address error's entry, entered by a trap |
+| `exception/again` | An address error within the fatal error screen: the back screen alone, in red |
 
-Every test but the `vdp2`, `text`, `report` and `fatal` ones ends with `hx_test_show`, so its
-disc shows its report on a console. `pad-temp/buttons` shows it from the start and after each
-button: on a console the buttons are pressed by hand, in the order of its rows.
+Every test but the `vdp2`, `text`, `report` and `fatal` ones, `libc/abort`,
+`startup/returned` and every `exception` one but `exception/vectors` ends with `hx_test_show`,
+so its disc shows its report on a console. `pad-temp/buttons` shows it from the start and
+after each button: on a console the buttons are pressed by hand, in the order of its rows.
 
 ## More detail
 

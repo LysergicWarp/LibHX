@@ -6,13 +6,16 @@
 #include <hx/hw/315/vdp2.h>
 
 #include "layout.h"
+#include "vectors.h"
 
-/* The screen of hx_fatal and hx_fatal_with, entered from fatal_entry.sx with the SH-2's
- * interrupts masked.
+/* The screen of hx_fatal and hx_fatal_with, entered with the SH-2's interrupts masked from
+ * fatal_entry.sx, from abort.sx and from start.sx, and what an exception's entry comes to,
+ * from exception.sx.
  *
  * It is to work with the rest of the runtime broken, so it calls nothing: no C library, and
  * none of the compiler's own routines. A shift is by a constant, there is no division, and
- * every store is to the chip, which the compiler does not turn into a call of memset. */
+ * every store is to the chip or to a volatile object, which the compiler does not turn into
+ * a call of memset. */
 
 /* layout.h against the type: hx_fatal fills the record by layout.h's offsets */
 #define FIELD(field, offset) \
@@ -84,6 +87,10 @@ static_assert(sizeof(hx_fatal_registers_t) == HX_FATAL_REGISTERS_T_SIZE,
 #define CONTROL_ROW 10
 #define GENERAL_ROW 14
 
+/* 1 once the screen is under way, and never 0 again. An exception that comes after that is
+ * the screen's own, or one of the memory it reads, and gets no second screen */
+static volatile uint8_t entered;
+
 static volatile uint16_t *
 vram(uint32_t offset)
 {
@@ -118,6 +125,29 @@ start(void)
         VDP2->zmyin0 = 1;
         VDP2->zmxin1 = 1;
         VDP2->zmyin1 = 1;
+}
+
+/* The back screen in one colour, written ahead of its table's address, which counts words */
+static void
+back(uint16_t color)
+{
+        *vram(BACK) = color;
+        VDP2->bktau = 0;
+        VDP2->bktal = BACK >> 1;
+}
+
+/* The display goes on in a vertical blank, as the chip asks, at 320 by 224 with a black
+ * border and no interlace. The display is off, so the chip may say blank on every line. Where
+ * it never says so, the count ends the wait */
+static void
+show(void)
+{
+        for (uint32_t reads = BLANK_READS; reads; reads--) {
+                if (VDP2->tvstat & VDP2_TVSTAT_VBLANK) {
+                        break;
+                }
+        }
+        VDP2->tvmd = VDP2_TVMD_DISP;
 }
 
 /* Four dots of a glyph's row as a word of a cell: 4 bits a dot, 1 for a dot of the glyph */
@@ -267,12 +297,10 @@ void
 hx_priv_fatal_screen(const char *message, const hx_fatal_registers_t *registers,
     uint32_t show_vector)
 {
-        start();
+        entered = 1;
 
-        /* The back screen's one colour, ahead of its table's address, which counts words */
-        *vram(BACK) = RGB(0, 0, 12);
-        VDP2->bktau = 0;
-        VDP2->bktal = BACK >> 1;
+        start();
+        back(RGB(0, 0, 12));
 
         /* With a font of another size no text is written, and NBG0 stays off */
         if (hx_font->width == 8 && hx_font->height == 8) {
@@ -297,16 +325,45 @@ hx_priv_fatal_screen(const char *message, const hx_fatal_registers_t *registers,
                 VDP2->bgon = VDP2_BGON_N0ON;
         }
 
-        /* The display goes on in a vertical blank, as the chip asks, at 320 by 224 with a
-         * black border and no interlace. The display is off, so the chip may say blank on
-         * every line. Where it never says so, the count ends the wait */
-        for (uint32_t reads = BLANK_READS; reads; reads--) {
-                if (VDP2->tvstat & VDP2_TVSTAT_VBLANK) {
-                        break;
-                }
-        }
-        VDP2->tvmd = VDP2_TVMD_DISP;
+        show();
 
         for (;;) {
         }
+}
+
+extern void hx_priv_exception(const hx_fatal_registers_t *registers, uint32_t stack_low)
+    __attribute__((noreturn));
+
+/* What an entry of exception.sx comes to, with the SH-2's interrupts masked: the screen, with
+ * the registers the exception came over and a message for its vector. stack_low is the low
+ * two bits R15 had, which are 0 unless they are what the address error was.
+ *
+ * An exception with the screen under way gets none: it would come again from the second
+ * screen as it did from the first. The back screen alone is shown then, in red */
+void
+hx_priv_exception(const hx_fatal_registers_t *registers, uint32_t stack_low)
+{
+        const char *message = "No handler for this vector";
+
+        if (entered) {
+                start();
+                back(RGB(31, 0, 0));
+                show();
+                for (;;) {
+                }
+        }
+
+        if (registers->vector == HX_VECTOR_ILLEGAL) {
+                message = "Illegal instruction";
+        } else if (registers->vector == HX_VECTOR_SLOT_ILLEGAL) {
+                message = "Illegal instruction in a delay slot";
+        } else if (registers->vector == HX_VECTOR_DMA_ADDRESS) {
+                message = "DMA address error";
+        } else if (registers->vector == HX_VECTOR_ADDRESS) {
+                /* The SH-2 does not store PC and SR whole at an address that is no multiple
+                 * of 4, so the two on the screen are what the memory holds */
+                message = stack_low ? "Address error\nR15 is no multiple of 4\n"
+                    "PC and SR are not to be trusted" : "Address error";
+        }
+        hx_priv_fatal_screen(message, registers, 1);
 }

@@ -129,8 +129,8 @@ HX_FONT:= unscii8
 - A call takes the primary font where it is given none: a null pointer to `hx_text_cells`,
   or a `hx_text_t` with no `font`.
 - A program does not define `hx_font` itself. The link stops on a second definition.
-- A program that calls the text functions links the primary font, 784 bytes, whichever font
-  it shows. One that calls `hx_fatal` links it too: [Fatal errors](fatal.md).
+- Every program links the primary font, 784 bytes, whichever font it shows: the
+  [fatal error screen](fatal.md) is in it, and the SH-2's exceptions end there.
 
 ## A font of your own
 

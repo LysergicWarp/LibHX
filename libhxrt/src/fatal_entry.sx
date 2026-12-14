@@ -2,10 +2,7 @@
  * screen, in fatal.c, which does not return. hx_fatal first puts the registers as they are at
  * the call on the stack, as a record. */
 
-#include "layout.h"
-
-/* SR's interrupt mask, all four bits */
-#define SR_MASK 0xF0
+#include "fatal_record.inc"
 
         .section .text.hx_fatal, "ax", @progbits
 
@@ -13,38 +10,7 @@
         .global _hx_fatal
         .type _hx_fatal, @function
 _hx_fatal:
-        /* The record from its end down. SR and PR go ahead of the mask, as stores that take
-         * no register. PR is where the call returns to, and is in PC's place */
-        stc.l   sr, @-r15
-        sts.l   pr, @-r15
-
-        /* The vector's place holds r0 until the mask is up */
-        mov.l   r0, @-r15
-        stc     sr, r0
-        or      #SR_MASK, r0
-        ldc     r0, sr
-        mov.l   @r15, r0
-
-        sts.l   macl, @-r15
-        sts.l   mach, @-r15
-        stc.l   gbr, @-r15
-        sts.l   pr, @-r15
-        /* r15's place is filled once r0 is kept */
-        add     #-4, r15
-        .irp    register, r14, r13, r12, r11, r10, r9, r8, r7, r6, r5, r4, r3, r2, r1, r0
-        mov.l   \register, @-r15
-        .endr
-
-        /* r15 as it came is the address past the record */
-        mov     r15, r0
-        add     #HX_FATAL_REGISTERS_T_SIZE, r0
-        mov.l   r0, @(HX_FATAL_REGISTERS_R + (15 * 4), r15)
-
-        /* A call has no vector: 0 there, and the screen is told to show none */
-        mov     r15, r1
-        add     #HX_FATAL_REGISTERS_VECTOR, r1
-        mov     #0, r0
-        mov.l   r0, @r1
+        hx_priv_fatal_record
 
         /* r4 is still the message */
         mov.l   .Lscreen, r0
@@ -63,7 +29,7 @@ _hx_fatal:
         .type _hx_fatal_with, @function
 _hx_fatal_with:
         stc     sr, r0
-        or      #SR_MASK, r0
+        or      #HX_PRIV_SR_MASK, r0
         ldc     r0, sr
 
         /* r4 and r5 are still the message and the registers */

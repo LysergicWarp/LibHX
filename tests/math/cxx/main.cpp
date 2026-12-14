@@ -52,5 +52,6 @@ main()
 
         hx_test_end();
         hx_test_show();
-        return 0;
+        for (;;) {
+        }
 }

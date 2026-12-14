@@ -1,0 +1,95 @@
+/* void exception_enter(uint32_t target, uint32_t r1): the code at target, entered with r1 as
+ * given and every other register at a value known here, so the numbers of the fatal error
+ * screen it ends on are the same in every build. It does not return.
+ *
+ * uint32_t *exception_table(void): the vector table, which VBR points at. */
+
+/* r15 as the code at target finds it, within the stack at the top of Work RAM-H */
+#define STACK 0x060FFF00
+
+        .section .text.exception_enter, "ax", @progbits
+
+        .align 2
+        .global _exception_enter
+        .type _exception_enter, @function
+_exception_enter:
+        /* No interrupt from here on */
+        stc     sr, r0
+        or      #0xF0, r0
+        ldc     r0, sr
+
+        /* The code is entered by an rte, which takes PC and then SR off the stack. So no
+         * register holds its address, and SR is one with interrupts open from level 11 up,
+         * and T set */
+        mov.l   .Lstack, r15
+        mov.l   r4, @r15
+        mov.l   .Lsr, r0
+        mov.l   r0, @(4, r15)
+
+        mov.l   .Lpr, r0
+        lds     r0, pr
+        mov.l   .Lgbr, r0
+        ldc     r0, gbr
+        mov.l   .Lmach, r0
+        lds     r0, mach
+        mov.l   .Lmacl, r0
+        lds     r0, macl
+
+        mov     r5, r1
+        .irp    number, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0
+        mov.l   .Lr\number, r\number
+        .endr
+
+        rte
+        nop
+
+        .align 2
+.Lstack:
+        .long   STACK - 8
+.Lsr:
+        .long   0x000000A1
+.Lpr:
+        .long   0x06012344
+.Lgbr:
+        .long   0xCAFE0000
+.Lmach:
+        .long   0xFEDCBA98
+.Lmacl:
+        .long   0x76543210
+.Lr0:
+        .long   0x01234567
+.Lr2:
+        .long   0x22222222
+.Lr3:
+        .long   0x33333333
+.Lr4:
+        .long   0x44444444
+.Lr5:
+        .long   0x55555555
+.Lr6:
+        .long   0x66666666
+.Lr7:
+        .long   0x77777777
+.Lr8:
+        .long   0x88888888
+.Lr9:
+        .long   0x99999999
+.Lr10:
+        .long   0xAAAAAAAA
+.Lr11:
+        .long   0xBBBBBBBB
+.Lr12:
+        .long   0xCCCCCCCC
+.Lr13:
+        .long   0xDDDDDDDD
+.Lr14:
+        .long   0xEEEEEEEE
+
+        .section .text.exception_table, "ax", @progbits
+
+        .align 2
+        .global _exception_table
+        .type _exception_table, @function
+_exception_table:
+        rts
+        stc     vbr, r0
