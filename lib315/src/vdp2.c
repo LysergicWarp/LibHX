@@ -1,5 +1,7 @@
 #include <hx/vdp2.h>
 
+#include <hx/check.h>
+
 /* The word between PRIR and CCRSA, which is reserved */
 #define RESERVED_FE (VDP2_PRIR + 2)
 
@@ -113,6 +115,8 @@ plane_page(const vdp2_nbg_t *screen, uint32_t plane)
 void
 vdp2_scroll_format(const vdp2_scroll_t *format)
 {
+        hx_check_argument(vdp2_scroll_format, format, "format is a null pointer");
+
         const vdp2_nbg_t * const nbg = format->nbg;
         uint32_t plane_sizes = 0;
         uint32_t map_offsets = 0;

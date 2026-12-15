@@ -1,6 +1,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include <hx/check.h>
+
 #undef memmove
 
 /* A byte at a time: from the lowest when the target is the lower block, from the highest when
@@ -11,6 +13,9 @@ memmove(void *to, const void *from, size_t length)
 {
         unsigned char *out = to;
         const unsigned char *in = from;
+
+        hx_check_argument(memmove, !length || to, "to is a null pointer");
+        hx_check_argument(memmove, !length || from, "from is a null pointer");
 
         if ((uintptr_t)to <= (uintptr_t)from) {
                 for (size_t at = 0; at < length; at++) {

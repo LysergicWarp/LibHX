@@ -32,6 +32,10 @@ A failed [`hx_check`](../guides/checks.md) is a call of `hx_fatal`, with
 `Check failed at <file>:<line>` as its message's first line and the registers as they are at
 that call.
 
+A failed [`hx_check_argument`](../guides/checks.md#what-a-function-is-given) reaches
+`hx_fatal` by a jump, with PR set to where the function that made the check returns to. The
+record takes PC from PR, so both are that address.
+
 ## The vector table's entries
 
 Startup puts an entry on every vector from 4 to 127 of the first SH-2's table, but the NMI's

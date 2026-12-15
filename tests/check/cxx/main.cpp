@@ -34,6 +34,9 @@ main()
         hx_check(pointer != nullptr && ask(2) == 2, "Two conditions");
         hx_test_equal("conditions.asked", asked, 2 * HX_CHECKED);
 
+        hx_check_argument(main, pointer != nullptr && ask(3) == 3, "What a function was given");
+        hx_test_equal("argument.asked", asked, 3 * HX_CHECKED);
+
         hx_check_stack();
         hx_test_equal("stack.check.returned", 1, 1);
 

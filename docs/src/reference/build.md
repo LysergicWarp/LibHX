@@ -39,7 +39,9 @@ Builds the SDK's libraries alone, for a program on another runtime. `program.mk`
 
 The program sets `HX_ROOT` and `HX_OUT`, and may set `HX_CC`, `HX_AR`,
 [`HX_FONT`](switches.md#hx_font) and [`HX_CHECKED`](switches.md#hx_checked). The plain form's
-objects and archives go to `HX_OUT`, and the checked form's to `HX_OUT/checked`. It gets:
+objects and archives go to `HX_OUT`, and the checked form's to `HX_OUT/checked`. Of the
+checked form's libraries, a program on another runtime links libhxmath alone:
+[another runtime](../in-depth/build.md#another-runtime). It gets:
 
 | Name | What |
 | --- | --- |

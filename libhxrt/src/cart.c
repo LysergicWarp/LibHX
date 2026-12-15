@@ -2,6 +2,8 @@
 
 #include <stddef.h>
 
+#include <hx/check.h>
+
 #include "layout.h"
 
 /* layout.h against the types: startup fills the record by layout.h's offsets */
@@ -34,6 +36,9 @@ hx_cart_found(void)
 void
 hx_cart_require(uint32_t size, hx_cart_short_t *handler, void *context)
 {
+        /* Whatever the cartridge: an error a console with enough memory shows too */
+        hx_check_argument(hx_cart_require, handler, "handler is a null pointer");
+
         if (hx_priv_cart.size >= size) {
                 return;
         }

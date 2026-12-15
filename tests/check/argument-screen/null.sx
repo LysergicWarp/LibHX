@@ -1,0 +1,12 @@
+/* void null_argument(void): goes on to the function whose address r1 holds, with a null
+ * pointer as its first argument and every other register as it is. It is entered through the
+ * exception tests' enter.sx, so PR is the address that leaves there. */
+
+        .section .text.null_argument, "ax", @progbits
+
+        .align 2
+        .global _null_argument
+        .type _null_argument, @function
+_null_argument:
+        jmp     @r1
+        mov     #0, r4

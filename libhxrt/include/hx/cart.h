@@ -74,7 +74,8 @@ typedef void hx_cart_short_t(const hx_cart_t *found, void *context);
  * With less memory it calls handler, once, for the program to say so on screen. If handler
  * returns, the call stops in a loop. A size of 0 always returns.
  *
- * handler is a function. It is not checked for a null pointer. */
+ * handler is a function. The checked form (<hx/check.h>) checks it for a null pointer ahead
+ * of all else, whatever the size and the cartridge. The plain form does not. */
 void hx_cart_require(uint32_t size, hx_cart_short_t *handler, void *context);
 
 #ifdef __cplusplus

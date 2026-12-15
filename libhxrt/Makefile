@@ -16,7 +16,7 @@ HX_LIB_SOURCES:= \
 
 # What the checked form alone has
 ifeq ($(HX_CHECKED),1)
-HX_LIB_SOURCES+= check.sx
+HX_LIB_SOURCES+= check.sx check_argument.sx
 endif
 
 # The library's headers and the register maps

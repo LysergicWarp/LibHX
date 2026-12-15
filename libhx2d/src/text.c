@@ -1,8 +1,16 @@
 #include <hx/text.h>
 
+#include <hx/check.h>
+
 /* A page is 64 by 64 pattern names */
 #define PAGE_SHIFT 6
 #define PAGE_NAMES 4096
+
+/* The checks every writing call makes of its text, each in the call's own body, so a failed
+ * one shows where that call returns to */
+#define CHECK_TEXT(function, text) \
+        (hx_check_argument(function, text, "text is a null pointer"), \
+            hx_check_argument(function, (text)->page, "text->page is a null pointer"))
 
 uint32_t
 hx_text_cells(const hx_font_t *font, uint16_t *cells, uint32_t ink, uint32_t paper)
@@ -11,12 +19,15 @@ hx_text_cells(const hx_font_t *font, uint16_t *cells, uint32_t ink, uint32_t pap
         uint16_t dots[16];
         const uint8_t *row;
 
+        hx_check_argument(hx_text_cells, cells, "cells is a null pointer");
+
         if (!font) {
                 font = hx_font;
         }
         if (font->width != 8 || font->height != 8) {
                 return 0;
         }
+        hx_check_argument(hx_text_cells, font->glyphs, "font->glyphs is a null pointer");
 
         ink &= 15;
         paper &= 15;
@@ -84,6 +95,9 @@ put(const writer_t *to, uint32_t place, uint32_t code)
 uint32_t
 hx_text_string(const hx_text_t *text, uint32_t column, uint32_t row, const char *string)
 {
+        CHECK_TEXT(hx_text_string, text);
+        hx_check_argument(hx_text_string, string, "string is a null pointer");
+
         const writer_t to = writer(text);
         const uint32_t place = (row << PAGE_SHIFT) + column;
         uint32_t count = 0;
@@ -99,6 +113,8 @@ uint32_t
 hx_text_fill(const hx_text_t *text, uint32_t column, uint32_t row, uint32_t code,
     uint32_t count)
 {
+        CHECK_TEXT(hx_text_fill, text);
+
         const writer_t to = writer(text);
         const uint32_t place = (row << PAGE_SHIFT) + column;
 
@@ -118,6 +134,9 @@ hx_text_hex(const hx_text_t *text, uint32_t column, uint32_t row, uint32_t value
         static const char codes[16] = {
                 '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
         };
+
+        CHECK_TEXT(hx_text_hex, text);
+
         const writer_t to = writer(text);
         const uint32_t place = (row << PAGE_SHIFT) + column;
 
@@ -135,6 +154,8 @@ hx_text_hex(const hx_text_t *text, uint32_t column, uint32_t row, uint32_t value
 uint32_t
 hx_text_decimal(const hx_text_t *text, uint32_t column, uint32_t row, uint32_t value)
 {
+        CHECK_TEXT(hx_text_decimal, text);
+
         const writer_t to = writer(text);
         const uint32_t place = (row << PAGE_SHIFT) + column;
         /* The digits from the lowest up: 10 hold every value of 32 bits */

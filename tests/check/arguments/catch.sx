@@ -1,0 +1,57 @@
+/* uint32_t check_try(void (*call)(void)): calls call, and returns 1 when a check of what a
+ * function was given failed in it, 0 when it returned.
+ *
+ * void hx_priv_check_argument(const char *message, void *place): the test's own, in place of
+ * the runtime's, which is not linked. It is what a failed hx_check_argument calls. It keeps
+ * the message and the place, and goes back to check_try in place of the fatal error
+ * screen. */
+
+        .section .text.check_try, "ax", @progbits
+
+        .align 2
+        .global _check_try
+        .type _check_try, @function
+_check_try:
+        mov.l   r8, @-r15
+        mov.l   r9, @-r15
+        mov.l   r10, @-r15
+        mov.l   r11, @-r15
+        mov.l   r12, @-r15
+        mov.l   r13, @-r15
+        mov.l   r14, @-r15
+        sts.l   pr, @-r15
+        mov.l   .Lstack, r0
+        mov.l   r15, @r0
+        jsr     @r4
+        nop
+        mov     #0, r0
+.Lback:
+        lds.l   @r15+, pr
+        mov.l   @r15+, r14
+        mov.l   @r15+, r13
+        mov.l   @r15+, r12
+        mov.l   @r15+, r11
+        mov.l   @r15+, r10
+        mov.l   @r15+, r9
+        rts
+        mov.l   @r15+, r8
+
+        .global _hx_priv_check_argument
+        .type _hx_priv_check_argument, @function
+_hx_priv_check_argument:
+        mov.l   .Lmessage, r0
+        mov.l   r4, @r0
+        mov.l   .Lplace, r0
+        mov.l   r5, @r0
+        mov.l   .Lstack, r0
+        mov.l   @r0, r15
+        bra     .Lback
+        mov     #1, r0
+
+        .align 2
+.Lstack:
+        .long   _check_stack
+.Lmessage:
+        .long   _check_message
+.Lplace:
+        .long   _check_place

@@ -45,7 +45,8 @@ extern "C" {
  * A font whose glyphs are not 8 by 8 dots gives no cell: nothing is written, and 0 comes
  * back. A null font is the primary one, hx_font.
  *
- * cells is not checked for a null pointer. */
+ * The checked form (<hx/check.h>) checks cells for a null pointer, and the glyphs of a font
+ * it makes cells of. The plain form does not. */
 uint32_t hx_text_cells(const hx_font_t *font, uint16_t *cells, uint32_t ink, uint32_t paper);
 
 /** Where text goes and what it is made of: a page of pattern names, and the cells of a font.
@@ -56,7 +57,8 @@ typedef struct {
         /** The font the cells were made of, for the place of a code's glyph among them. A
          * null pointer is the primary font, hx_font. */
         const hx_font_t *font;
-        /** The page's first pattern name. It is not checked for a null pointer. */
+        /** The page's first pattern name. The checked form checks it for a null pointer in
+         * every call that writes text. */
         uint16_t *page;
         /** The size of a pattern name, as the screen has it. A value the enumeration does not
          * name counts by its bit 1, as the chip takes it: two words where it is 0. */
@@ -85,12 +87,13 @@ typedef struct {
  *
  * A code the font does not hold shows the font's fallback glyph.
  *
- * text is not checked for a null pointer. */
+ * The checked form (<hx/check.h>) checks text and its page for a null pointer. The plain
+ * form does not. */
 /** @{ */
 
 /** Writes a string: its characters up to the 0 that ends it, each a code of 0 to 255.
  *
- * string is not checked for a null pointer. */
+ * The checked form checks string for a null pointer too. */
 uint32_t hx_text_string(const hx_text_t *text, uint32_t column, uint32_t row,
     const char *string);
 

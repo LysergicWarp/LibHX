@@ -14,7 +14,13 @@
  * hx_check is a check of the program's own. In the plain form it is no code.
  *
  * The checked form has, so far:
- *   - hx_check.
+ *   - hx_check, and hx_check_argument for what a function is given.
+ *   - A check for a null pointer in the SDK's calls that take a pointer: the memory
+ *     functions, hx_cart_require, vdp2_scroll_format, the text calls and the test report's.
+ *     Each header says which of its pointers. libhxmath's calls have none so far.
+ *
+ * A checked library calls hx_fatal, so the checked form is for a program on libhxrt's
+ * startup and linker script (build/program.mk).
  *   - A guard word at the stack's end. Startup writes it to the stack's lowest long, so the
  *     stack is 4 bytes less. A stack that runs past its end writes over it. hx_check_stack
  *     looks for it. The fatal error screen looks for it too, whatever brought the screen up,
@@ -71,6 +77,47 @@ extern "C" {
  *
  * It may be used anywhere hx_fatal may be called. */
 #define hx_check(condition, message) HX_PRIV_CHECK(condition, message)
+
+/* A function's check of what it was given, one for each form. The checked form's goes on to
+ * hx_fatal with PR as place, so the screen's PC and PR are that address */
+#if HX_CHECKED
+void hx_priv_check_argument(const char *message, void *place) __attribute__((noreturn));
+
+#define HX_PRIV_CHECK_ARGUMENT(function, condition, message) \
+        ((condition) ? (void)0 : hx_priv_check_argument("Check failed in " #function "\n" \
+            message, __builtin_return_address(0)))
+#else
+#define HX_PRIV_CHECK_ARGUMENT(function, condition, message) \
+        ((void)sizeof(#function), (void)sizeof(!(condition)), (void)sizeof("" message))
+#endif
+
+/** A function's check of what its caller gave it: a pointer that is to be no null pointer, a
+ * count within its bounds. When condition holds it does nothing. When it does not, it ends
+ * on the fatal error screen and never returns, with the message
+ *
+ *     Check failed in <function>
+ *     <message>
+ *
+ * function is the function's name as it is written, with no quotes. A name of more than 20
+ * characters takes a second line. message is as hx_check has it.
+ *
+ * PC and PR on the screen are where the function returns to: the call that gave it what it
+ * refused, and not the check's own place. So the check is written in the function's own
+ * body. Two kinds of call have no return of their own, and the address is then where the
+ * calling function returns to:
+ *   - a function the compiler expands in place in its caller
+ *   - a call the compiler makes as a jump, as the last thing its function does
+ *
+ * R4 is the message's address and R5 the same address as PC. R15 is below the caller's by
+ * what the function has pushed. The other registers are as the check finds them.
+ *
+ * In the plain form it is no code and no text, as hx_check: condition is not worked out,
+ * and what follows runs whether it holds or not.
+ *
+ * It may be used anywhere hx_fatal may be called. In an interrupt handler's own body the
+ * address is the PR of the code the interrupt came into, which tells nothing. */
+#define hx_check_argument(function, condition, message) \
+        HX_PRIV_CHECK_ARGUMENT(function, condition, message)
 
 /** Looks for the guard word at the stack's end. With the word as startup wrote it the call
  * does nothing. With another value there it ends on the fatal error screen and never

@@ -298,7 +298,8 @@ typedef struct {
  * bits, those of NBG2 and NBG3 to 1. A value the enumeration does not name, or values the
  * chip does not take together, give what the chip gives for those bits.
  *
- * format is not checked for a null pointer. */
+ * The checked form (<hx/check.h>) checks format for a null pointer. The plain form does
+ * not. */
 void vdp2_scroll_format(const vdp2_scroll_t *format);
 
 /** NBG0 for vdp2_show, as the screen display enable register has it. */

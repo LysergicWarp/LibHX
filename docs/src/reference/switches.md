@@ -89,9 +89,11 @@ HX_CHECKED:= 1
 | Value | Form | What |
 | --- | --- | --- |
 | `0` | Plain | The program as it ships. A check is no code |
-| `1` | Checked | The SDK's libraries with their checks in, and `hx_check` in the program's own code. A check that fails ends on the fatal error screen |
+| `1` | Checked | The SDK's libraries with their checks in, and `hx_check` and `hx_check_argument` in the program's own code. A check that fails ends on the fatal error screen |
 
 - The checked form's sources see `HX_CHECKED` defined as 1, the SDK's and the program's.
+- The SDK's calls check the pointers they are given for a null pointer:
+  [the list](../guides/checks.md#the-sdks-checks).
 - The checked form is larger and slower, and its functions are at other addresses. What a
   program computes is the same in both.
 - The checked form's stack is 4 bytes less: its lowest long is a guard word.

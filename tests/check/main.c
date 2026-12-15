@@ -95,6 +95,8 @@ main(void)
 
         hx_check(ask(1) == 2, "A check the plain form leaves out");
         hx_test_equal("condition.asked", asked, 0);
+        hx_check_argument(main, ask(1) == 2, "As a function's check of what it was given");
+        hx_test_equal("argument.asked", asked, 0);
 
         deep();
         hx_test_equal("stack.lowest", lowest(), FILL_LONG);
@@ -112,6 +114,8 @@ main(void)
 #if defined(FAILED)
         hx_check(ask(1) == 1, "A check that holds");
         hx_test_equal("condition.asked", asked, 1);
+        hx_check_argument(main, ask(1) == 1, "As a function's check of what it was given");
+        hx_test_equal("argument.asked", asked, 2);
         hx_check_stack();
         hx_test_equal("stack.check.returned", 1, 1);
 

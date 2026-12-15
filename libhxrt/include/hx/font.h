@@ -23,7 +23,8 @@ extern "C" {
  * byte's top bit is the left dot, 1 for a dot of the glyph and 0 for none. A row whose width
  * is no multiple of 8 ends on a byte's boundary all the same. */
 typedef struct {
-        /** The glyphs' rows. No call checks it for a null pointer. */
+        /** The glyphs' rows. hx_text_cells checks it for a null pointer in the checked form
+         * (<hx/check.h>). The fatal error screen does not. */
         const uint8_t *glyphs;
         /** How many glyphs the font holds. A code is a byte, so those past code 255 are not
          * reached. */

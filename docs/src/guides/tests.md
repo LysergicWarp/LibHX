@@ -240,11 +240,13 @@ include ../../../build/test.mk
 | `check/stack-abort` | That line after `abort`, with the stack run past its end |
 | `check/low-stack` | The checked form's guard word with the stack below the program: there at `main`'s start, and a second later |
 | `check/cxx` | `<hx/check.h>` from C++, in both forms: checks that hold, and how often a condition is worked out |
+| `check/arguments` | The checked form's checks for a null pointer in the SDK's calls: each call in turn, its message and the caller's address, with a failed check caught in place of the screen |
+| `check/argument-screen` | The fatal error screen `vdp2_scroll_format` ends on with a null pointer, with the caller's PC and PR |
 
 Every test but the `vdp2`, `text`, `report` and `fatal` ones, `libc/abort`,
 `startup/returned`, every `exception` one but `exception/vectors`, and `check/failed`,
-`check/stack` and `check/stack-abort` ends with `hx_test_show`, so its disc shows its report
-on a console.
+`check/stack`, `check/stack-abort` and `check/argument-screen` ends with `hx_test_show`, so
+its disc shows its report on a console.
 `pad-temp/buttons` shows it from the start and after each button: on a console the buttons
 are pressed by hand, in the order of its rows.
 

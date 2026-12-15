@@ -1,8 +1,8 @@
 # Checks
 
-A program builds in one of two forms. The checked form carries checks, the SDK's and the
-program's own, and a check that fails ends on the [fatal error screen](fatal.md). The plain
-form leaves them out.
+A program builds in one of two forms. The checked form carries checks, [the SDK's](#the-sdks-checks)
+and the program's own, and a check that fails ends on the [fatal error screen](fatal.md). The
+plain form leaves them out.
 
 ```c
 #include <stdint.h>
@@ -75,6 +75,88 @@ The program above, built at `-O2` in the checked form, shows:
   at a call. R2 is the 9.
 
 In the plain form the same program shows nothing, and loops.
+
+## What a function is given
+
+A function checks what its caller gave it with `hx_check_argument`. `list.c` of a program:
+
+```c
+#include <stdint.h>
+
+#include <hx/check.h>
+
+#include "list.h"
+
+void
+list_add(list_t *list, uint32_t value)
+{
+        hx_check_argument(list_add, list, "list is a null pointer");
+
+        if (list->count < LIST_ROOM) {
+                list->values[list->count] = value;
+                list->count++;
+        }
+}
+```
+
+With its `list.h`:
+
+```c
+#ifndef LIST_H
+#define LIST_H
+
+#include <stdint.h>
+
+#define LIST_ROOM 8
+
+typedef struct {
+        uint32_t count;
+        uint32_t values[LIST_ROOM];
+} list_t;
+
+void list_add(list_t *list, uint32_t value);
+
+#endif /* !LIST_H */
+```
+
+A call of `list_add` with a null pointer, in the checked form, shows:
+
+```
+  Check failed in list_add
+  list is a null pointer
+```
+
+- The first argument is the function's name, as it is written. The screen names the function
+  in place of a file and a line.
+- PC and PR on the screen are where the function returns to: the call that gave it the null
+  pointer. The program's map file says which function that address is in.
+- Two kinds of call have no return of their own: a function the compiler expands in place in
+  its caller, and a call it makes as a jump, the last thing its function does. The address
+  is then where the calling function returns to.
+- The plain form leaves it out, as it does `hx_check`.
+
+## The SDK's checks
+
+In the checked form the SDK's calls check the pointers they are given for a null pointer,
+each with `hx_check_argument`:
+
+| Header | Checked for a null pointer |
+| --- | --- |
+| [`<string.h>`](../api/string_8h.html) | Each pointer of the four memory functions, with a length that is not 0 |
+| [`<hx/cart.h>`](../api/cart_8h.html) | `hx_cart_require`'s `handler` |
+| [`<hx/vdp2.h>`](../api/lib315_2include_2hx_2vdp2_8h.html) | `vdp2_scroll_format`'s `format` |
+| [`<hx/text.h>`](../api/text_8h.html) | The cells and the font's glyphs of `hx_text_cells`. The text, its page and the string of the calls that write text |
+| [`<hx/test.h>`](../api/test_8h.html) | The name of a row and of a note |
+
+- A pointer that may be null is not checked: a null font is the primary one, and `hx_fatal`
+  takes a null message. Each header says which of its pointers are checked.
+- The plain form checks none of them. Address 0 is the BIOS ROM, which reads without a fault.
+- In the checked form `memcpy(to, from, 8)` is a call of the function, with its check. In the
+  plain form the compiler may expand it in place. A copy the compiler makes on its own, of a
+  structure, has no check in either.
+- libhxmath's calls have no check yet.
+- The checked libraries call `hx_fatal`, so the checked form is for a program built with
+  `build/program.mk`: [another runtime](../in-depth/build.md#another-runtime).
 
 ## The stack
 

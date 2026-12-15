@@ -1,0 +1,20 @@
+/* void hx_priv_check_argument(const char *message, void *place), which the checked form alone
+ * has: what a failed hx_check_argument calls. It does not return.
+ *
+ * It goes on to hx_fatal by a jump, with place in PR. So the screen's PC and PR are place,
+ * where the function that made the check returns to, and not an address in that function. */
+
+        .section .text.hx_priv_check_argument, "ax", @progbits
+
+        .align 2
+        .global _hx_priv_check_argument
+        .type _hx_priv_check_argument, @function
+_hx_priv_check_argument:
+        mov.l   .Lfatal, r3
+        lds     r5, pr
+        jmp     @r3
+        nop
+
+        .align 2
+.Lfatal:
+        .long   _hx_fatal

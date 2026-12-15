@@ -3,6 +3,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#include <hx/check.h>
+
 #define MARK_SIZE 8
 
 /* Room kept for "full", the last line and the 0 */
@@ -60,6 +62,8 @@ length(const char *text)
 void
 hx_test_equal(const char *name, uint32_t got, uint32_t wanted)
 {
+        hx_check_argument(hx_test_equal, name, "name is a null pointer");
+
         const bool pass = got == wanted;
         /* "pass ", the name and its space, two numbers with a space or the line's end */
         const size_t size = 5 + length(name) + 1 + (2 * FIELD_SIZE);
@@ -87,6 +91,8 @@ hx_test_equal(const char *name, uint32_t got, uint32_t wanted)
 void
 hx_test_note(const char *name, uint32_t value)
 {
+        hx_check_argument(hx_test_note, name, "name is a null pointer");
+
         /* "note ", the name and its space, the number with the line's end */
         const size_t size = 5 + length(name) + 1 + FIELD_SIZE;
 

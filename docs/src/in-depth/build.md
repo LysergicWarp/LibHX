@@ -26,7 +26,9 @@ The calling convention is GCC's default.
 
 With `-ffreestanding` the compiler expands no call of a C library function in place.
 `<string.h>` names its functions as macros on the compiler's builtins as well, so a `memset` of
-a small fixed size is still a few instructions and no call.
+a small fixed size is still a few instructions and no call. Not in the
+[checked form](#the-two-forms): there the header has no such macro, and every call by name is
+a call of the function, which checks its pointers.
 
 A program's C++ is built without exceptions and run-time type information. The first use of a
 local static object takes no lock, and a destructor of a static object is not handed to a C++
@@ -145,3 +147,7 @@ packages by a snapshot's date, the sources by checksum.
 A program that does not use `program.mk` includes `build/libs.mk` alone, for the include paths,
 the archives and the primary font's object. [Build settings](../reference/build.md#libsmk)
 lists what it gives.
+
+The checked form's libraries do not link there. A failed check calls `hx_fatal`, and the
+checked form's fatal error screen reads the stack's guard word at `hx_stack_start`, a name of
+libhxrt's linker script. libhxmath alone links in either form: it has no check.

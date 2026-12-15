@@ -34,11 +34,12 @@ extern "C" {
 /** The report. Every byte past the text so far is 0 */
 extern volatile char hx_test_report[HX_TEST_REPORT_SIZE];
 
-/** A row, which passes when got is wanted. The name holds no space and no line end */
+/** A row, which passes when got is wanted. The name holds no space and no line end. The
+ * checked form (<hx/check.h>) checks it for a null pointer, and the plain form does not */
 void hx_test_equal(const char *name, uint32_t got, uint32_t wanted);
 
 /** A note: a value to read in the report, with nothing to pass or fail. It is not a row. The
- * name holds no space and no line end */
+ * name holds no space and no line end, and is checked as hx_test_equal's */
 void hx_test_note(const char *name, uint32_t value);
 
 /** The last line, then the mark. The report is closed: a call of hx_test_equal, of
