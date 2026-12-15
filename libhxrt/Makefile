@@ -14,6 +14,11 @@ HX_LIB_SOURCES:= \
 	memset.c \
 	start.sx
 
+# What the checked form alone has
+ifeq ($(HX_CHECKED),1)
+HX_LIB_SOURCES+= check.sx
+endif
+
 # The library's headers and the register maps
 HX_LIB_INCLUDES:= -Iinclude -I../hw/include
 

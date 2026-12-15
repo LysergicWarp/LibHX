@@ -88,6 +88,8 @@ A picture whose lines hold more than one colour goes in a file, which
 
 - A line is a count of lines of the picture, then their runs of pixels from the left.
 - The pixels of a line add up to the width. The build stops on a line where they do not.
+- `----` in place of a colour is pixels of any colour: for what a test has no way to know,
+  a register's number on the fatal error screen for one.
 
 ## Press the pad's buttons
 
@@ -156,9 +158,29 @@ pwsh tools/hx-test.ps1 -Runner <folder> -RunnerImage <image> -Bios <file> startu
 ```
 
 ```
-pass startup/high-stack: 28 rows
-1 tests passed. Results in <clone>/out
+pass startup/high-stack plain: 28 rows
+pass startup/high-stack checked: 28 rows
+2 runs passed. Results in <clone>/out
 ```
+
+## The two forms
+
+The script runs a test twice: built in the plain form, and built in the
+[checked form](checks.md). Each run has to pass, so a check changes no result.
+
+A test whose result is one form's alone names that form:
+
+```make
+HX_SOURCES:= main.c
+HX_TEST_FORMS:= plain
+include ../../../build/test.mk
+```
+
+- A picture that holds an address of the test's own code is one form's: the code is at
+  other addresses in the other.
+- A test of a check that fails is the checked form's.
+- `-Form plain` and `-Form checked` run one form of every test named.
+- A test's sources see `HX_CHECKED`, as any program's do.
 
 > [!NOTE]
 > The script runs the emulator through a program that drives a libretro core without a window.
@@ -212,11 +234,19 @@ pass startup/high-stack: 28 rows
 | `exception/address-one`, `exception/address-two`, `exception/address-three` | The same for a trap taken with the stack pointer at 1, 2 and 3 past a multiple of 4 |
 | `exception/dma` | The same for the DMA address error's entry, entered by a trap |
 | `exception/again` | An address error within the fatal error screen: the back screen alone, in red |
+| `check/left-out` | The plain form: a check's condition is not worked out, and `hx_check_stack` does nothing, with the stack run past its end |
+| `check/failed` | The checked form: a check that holds goes on, and the fatal error screen a check that fails ends on, with its place and its message |
+| `check/stack` | The same screen for `hx_check_stack` with the stack run past its end: its message, the caller's PC and PR, and the screen's line about the stack |
+| `check/stack-abort` | That line after `abort`, with the stack run past its end |
+| `check/low-stack` | The checked form's guard word with the stack below the program: there at `main`'s start, and a second later |
+| `check/cxx` | `<hx/check.h>` from C++, in both forms: checks that hold, and how often a condition is worked out |
 
 Every test but the `vdp2`, `text`, `report` and `fatal` ones, `libc/abort`,
-`startup/returned` and every `exception` one but `exception/vectors` ends with `hx_test_show`,
-so its disc shows its report on a console. `pad-temp/buttons` shows it from the start and
-after each button: on a console the buttons are pressed by hand, in the order of its rows.
+`startup/returned`, every `exception` one but `exception/vectors`, and `check/failed`,
+`check/stack` and `check/stack-abort` ends with `hx_test_show`, so its disc shows its report
+on a console.
+`pad-temp/buttons` shows it from the start and after each button: on a console the buttons
+are pressed by hand, in the order of its rows.
 
 ## More detail
 

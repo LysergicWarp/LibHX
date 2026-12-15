@@ -28,6 +28,10 @@ among them.
 own. Neither takes a register for it: R4 on the screen is the caller's, and for `main` R0 is
 what it returned.
 
+A failed [`hx_check`](../guides/checks.md) is a call of `hx_fatal`, with
+`Check failed at <file>:<line>` as its message's first line and the registers as they are at
+that call.
+
 ## The vector table's entries
 
 Startup puts an entry on every vector from 4 to 127 of the first SH-2's table, but the NMI's
@@ -125,6 +129,7 @@ blank at all, the call writes after a count of reads, some frames long, so it do
 | 11 | PR and GBR |
 | 12 | MACH and MACL |
 | 14 to 21 | R0 to R7 on the left, R8 to R15 on the right |
+| 23 | `The stack ran past its end`, in the checked form with the stack's guard word gone |
 
 | Columns | What |
 | --- | --- |
@@ -132,6 +137,20 @@ blank at all, the call writes after a count of reads, some frames long, so it do
 | 2 and 19 | A register's name |
 | 7 to 14 and 24 to 31 | Its number, 8 hexadecimal digits |
 | 2 to 7, then 9 and 10 | `VECTOR`, then its 2 digits |
+
+## The line about the stack
+
+In the [checked form](../guides/checks.md#the-stack) the stack's lowest long is a guard word
+that startup writes. The screen reads it on every way in: a call, `abort`, a return from
+`main`, an exception.
+
+- With another value there, line 23 says `The stack ran past its end`, whatever the message
+  is. An error that follows a stack run past its end is often not about the stack by its
+  own message.
+- With the word as startup wrote it, the line is empty.
+- The plain form has no guard word and no such line.
+- The call's own frames are on the same stack. Made with the stack pointer near the stack's
+  end, it can be the call itself that writes over the word.
 
 ## What goes on running
 

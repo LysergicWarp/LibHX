@@ -21,7 +21,8 @@ export PWD:= $(CURDIR)
 # show in objects built for link-time optimisation.
 HX_SEED= -frandom-seed=$(HX_LIBRARY)/$<
 
-# The SDK's own C is C23, at one optimisation level whatever the program's
+# The SDK's own C is C23, at one optimisation level whatever the program's. The checked form's
+# sources see HX_CHECKED (form.mk).
 HX_CFLAGS= \
 	-std=c23 \
 	-O2 \
@@ -29,14 +30,16 @@ HX_CFLAGS= \
 	$(HX_WARNINGS) \
 	$(HX_C_WARNINGS) \
 	$(HX_PATHMAP) \
-	$(HX_SEED)
+	$(HX_SEED) \
+	$(HX_CHECKED_DEFINE)
 
 # Assembly goes through the compiler for its preprocessor
 HX_ASFLAGS:= \
 	-m2 \
 	-mb \
 	-Wa,--fatal-warnings \
-	$(HX_PATHMAP)
+	$(HX_PATHMAP) \
+	$(HX_CHECKED_DEFINE)
 
 # D: no time, owner or mode of a member in the archive
 HX_ARFLAGS:= rcsD

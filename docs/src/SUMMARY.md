@@ -13,6 +13,7 @@
 - [Startup and memory](guides/memory.md)
 - [The cartridge](guides/cartridge.md)
 - [Fatal errors](guides/fatal.md)
+- [Checks](guides/checks.md)
 - [VDP2](guides/vdp2.md)
 - [Text](guides/text.md)
 - [Fixed-point math](guides/math.md)

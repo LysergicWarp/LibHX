@@ -8,7 +8,10 @@
 # A library's Makefile includes this after flags.mk and its own first rule.
 #   HX_HEADERS        the headers
 #   HX_HEADER_FLAGS   the include paths they need
-HX_HEADER_CHECK= $(HX_FIXED) $(HX_WARNINGS) -Wpedantic $(HX_HEADER_FLAGS) -fsyntax-only
+#
+# make takes HX_CHECKED, 1 for the headers as the checked form's sources see them (form.mk).
+HX_HEADER_CHECK= $(HX_FIXED) $(HX_WARNINGS) -Wpedantic $(HX_HEADER_FLAGS) $(HX_CHECKED_DEFINE) \
+    -fsyntax-only
 
 HX_HEADERS_C11:= $(addsuffix .c11,$(HX_HEADERS))
 HX_HEADERS_C23:= $(addsuffix .c23,$(HX_HEADERS))

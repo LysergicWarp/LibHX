@@ -35,7 +35,10 @@
  * The stack is at the top of Work RAM-H, 16 kbytes, or below the program: over the Initial
  * Program and down to 0x06001000, which the second SH-2's stack grows down from when the
  * disc's header names none. The program's build picks the place and the size (HX_STACK and
- * HX_STACK_SIZE, build/program.mk). */
+ * HX_STACK_SIZE, build/program.mk).
+ *
+ * In the checked form of a build (<hx/check.h>) startup writes a guard word to the stack's
+ * lowest long, so the stack is 4 bytes less. */
 
 /** An object placed in Work RAM-L instead of Work RAM-H:
  *

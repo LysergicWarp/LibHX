@@ -76,8 +76,12 @@ report. The script compares the picture as it does any other.
 
 ## What the script does
 
-1. Builds the test from nothing, twice, for the region it will run in. The clone and the
-   build folder are at other places the second time.
+It first asks each test's Makefile for the forms the test names (`make hx-test-forms`), in
+one run of the toolchain image. Then, for each test and each of its forms, the plain one
+first:
+
+1. Builds the test from nothing, twice, in that form and for the region it will run in. The
+   clone and the build folder are at other places the second time.
 2. Compares the two builds. The archives, the program and the disc image have to be the same
    bytes.
 3. Runs the first build's disc until the report's mark is in work RAM, or the frames run out.
@@ -85,8 +89,9 @@ report. The script compares the picture as it does any other.
 4. Reads the report.
 5. For a test that names a picture, runs the disc again and compares a screenshot with it.
 
-A test passes when its report is whole, every row in it passes, and the screenshot is the
-picture it names.
+A run passes when its report is whole, every row in it passes, and the screenshot is the
+picture the test names. The two forms of a test share nothing: each is built, run and read
+on its own, and one that fails does not stop the other.
 
 ## The screenshot
 
@@ -96,6 +101,7 @@ two frames further, and that last frame is the screenshot.
 - The picture sits in the screenshot's middle. The pixels around it are the border.
 - Every pixel is compared, the picture's with the colour the test names for it and the
   others with the border's.
+- A run of `----` in the picture is pixels of any colour. They are not compared.
 - A colour is compared by 5 bits each of red, green and blue, as VDP2 has it.
 - A picture in its border's colour does not show its size: any screenshot that large or
   larger in the one colour passes.
@@ -107,12 +113,14 @@ In `-Out`:
 | File | What |
 | --- | --- |
 | `run.txt` | The clone's commit, the toolchain image and its checksum, the runner's image, the BIOS's checksum |
-| `<group>/<name>/first`, `second` | The test's two builds |
-| `<group>/<name>/build.log` | The builds' output |
-| `<group>/<name>/result.json`, `log.txt` | The runner's output |
-| `<group>/<name>/report.txt` | The report |
-| `<group>/<name>/screen.bmp` | The screenshot, for a test that names a picture |
-| `<group>/<name>/screen.json`, `screen-log.txt` | The runner's output on the run for the screenshot |
+| `<group>/<name>/<form>/first`, `second` | The run's two builds. `<form>` is `plain` or `checked` |
+| `<group>/<name>/<form>/build.log` | The builds' output |
+| `<group>/<name>/<form>/result.json`, `log.txt` | The runner's output |
+| `<group>/<name>/<form>/report.txt` | The report |
+| `<group>/<name>/<form>/screen.bmp` | The screenshot, for a test that names a picture |
+| `<group>/<name>/<form>/screen.json`, `screen-log.txt` | The runner's output on the run for the screenshot |
+
+A checked build holds the SDK's objects and archives in its folder `checked`.
 
 ## The runner
 

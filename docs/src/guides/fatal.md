@@ -147,6 +147,8 @@ exception interrupted.
 - API: [`<hx/fatal.h>`](../api/fatal_8h.html), and [`<stdlib.h>`](../api/stdlib_8h.html) for
   `abort`.
 - [Switches](../reference/switches.md#hx_font): `HX_FONT`, the font of the screen.
+- [Checks](checks.md): a check that ends on the screen in the checked form of a build, and
+  the screen's line for a stack that ran past its end.
 - [The fatal error screen](../in-depth/fatal.md): what a call writes to VDP2, the screen's
   places, the entries of the vector table, a stack pointer that is no multiple of 4, and what
   goes on running behind the screen.

@@ -2,10 +2,13 @@
 
 #include <stddef.h>
 
+#include <hx/check.h>
 #include <hx/font.h>
 #include <hx/hw/315/vdp2.h>
+#include <hx/start.h>
 
 #include "layout.h"
+#include "stack.h"
 #include "vectors.h"
 
 /* The screen of hx_fatal and hx_fatal_with, entered with the SH-2's interrupts masked from
@@ -86,6 +89,7 @@ static_assert(sizeof(hx_fatal_registers_t) == HX_FATAL_REGISTERS_T_SIZE,
 #define VECTOR_NUMBER 7
 #define CONTROL_ROW 10
 #define GENERAL_ROW 14
+#define STACK_ROW 23
 
 /* 1 once the screen is under way, and never 0 again. An exception that comes after that is
  * the screen's own, or one of the memory it reads, and gets no second screen */
@@ -289,6 +293,27 @@ registers_shown(const hx_fatal_registers_t *registers, uint32_t show_vector)
         }
 }
 
+#if HX_CHECKED
+
+/* The checked form's line for the stack, below the registers: there when the guard word at
+ * the stack's end is not what startup wrote, whatever the error was */
+static void
+stack_shown(void)
+{
+        const char *text = "The stack ran past its end";
+        uint32_t column = LEFT;
+
+        if (*(const volatile uint32_t *)(uintptr_t)hx_stack_start == HX_PRIV_STACK_GUARD) {
+                return;
+        }
+        for (; *text != '\0'; text++) {
+                put(column, STACK_ROW, WHITE, (uint8_t)*text);
+                column++;
+        }
+}
+
+#endif
+
 extern void hx_priv_fatal_screen(const char *message, const hx_fatal_registers_t *registers,
     uint32_t show_vector) __attribute__((noreturn));
 
@@ -315,6 +340,9 @@ hx_priv_fatal_screen(const char *message, const hx_fatal_registers_t *registers,
                 if (registers) {
                         registers_shown(registers, show_vector);
                 }
+#if HX_CHECKED
+                stack_shown();
+#endif
 
                 /* NBG0 in cells of 8 by 8 and 16 colours, its four planes the page at VRAM's
                  * start, as the registers are but for these: pattern names of one word, the

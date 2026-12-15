@@ -2,6 +2,9 @@
 # objects fit together, and the SDK's warnings.
 #
 # HX_CC, HX_CXX, HX_AR, HX_OBJCOPY and HX_NM are the SH-2 compilers, archiver, objcopy and nm.
+# HX_CHECKED is the form of the build (form.mk).
+include $(dir $(lastword $(MAKEFILE_LIST)))form.mk
+
 HX_CC?= sh2eb-elf-gcc
 HX_CXX?= sh2eb-elf-g++
 HX_AR?= sh2eb-elf-ar

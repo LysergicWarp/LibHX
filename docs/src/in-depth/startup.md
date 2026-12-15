@@ -24,6 +24,10 @@ step finds the BIOS's entries.
 GBR and the interrupt masks of the SH-2 and the SCU stay as the BIOS left them. The SH-2's
 mask is open.
 
+In the [checked form](../guides/checks.md) startup also writes a guard word, right after it
+sets the stack. The word is the stack's lowest long, at `hx_stack_start`, so the stack is 4
+bytes less. `hx_check_stack` and the fatal error screen look for it there.
+
 Startup is entered once. The initial values in Work RAM-H are the loaded file's own bytes, so a
 second entry would find them as the program left them.
 

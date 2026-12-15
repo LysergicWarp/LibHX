@@ -5,11 +5,13 @@
  * is set. The rest is main's to find. */
 
 #include <hx/cart.h>
+#include <hx/check.h>
 #include <hx/hw/315/scu.h>
 #include <hx/hw/sh2/cache.h>
 
 #include "fatal_record.inc"
 #include "layout.h"
+#include "stack.h"
 
 /* The cartridge slot, past the cache: its ID byte, and where a RAM cartridge takes the word
  * that sets it up */
@@ -42,6 +44,13 @@
         .type _hx_start, @function
 _hx_start:
         mov.l   .Lstack_end, r15
+
+#if HX_CHECKED
+        /* The checked form's guard word, in the stack's lowest long */
+        mov.l   .Lstack_start, r1
+        mov.l   .Lstack_guard, r0
+        mov.l   r0, @r1
+#endif
 
         /* The cache off, purged and on, as three writes: CCR is written with the cache off or
          * going off. Four ways, instructions and data both */
@@ -296,6 +305,12 @@ _hx_start:
         .long   .Lreturned_text
 .Lscreen:
         .long   _hx_priv_fatal_screen
+#if HX_CHECKED
+.Lstack_start:
+        .long   hx_stack_start
+.Lstack_guard:
+        .long   HX_PRIV_STACK_GUARD
+#endif
 
         .section .rodata.hx_start, "a", @progbits
 

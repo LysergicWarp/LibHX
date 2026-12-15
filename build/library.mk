@@ -9,6 +9,9 @@
 #   HX_LIB_INCLUDES      the include paths of both
 #
 # The archives are HX_OUT/<folder>.a and HX_OUT/<folder>_ref.a, by the library's folder name.
+#
+# make takes HX_CHECKED, 1 for the library's checked form (form.mk). A folder holds one form:
+# a build into the other form's folder makes every object there anew.
 ifneq ($(MAKECMDGOALS),headers)
 ifeq ($(strip $(HX_OUT)),)
   $(error Undefined HX_OUT (the folder the archives are built into))
@@ -23,9 +26,17 @@ HX_LIB_REF_OBJS:= $(patsubst %,$(HX_LIB_OBJ)/%.o,$(basename $(HX_LIB_REF_SOURCES
 HX_LIB_ARCHIVE:= $(HX_OUT)/$(HX_LIBRARY).a
 HX_LIB_REF_ARCHIVE:= $(if $(HX_LIB_REF_SOURCES),$(HX_OUT)/$(HX_LIBRARY)_ref.a)
 
-.PHONY: all
+.PHONY: all hx-library-always
 
 all: $(HX_LIB_ARCHIVE) $(HX_LIB_REF_ARCHIVE)
+
+# The form the folder's objects are built in. Written anew when it is another than last time,
+# which makes every object anew
+HX_LIB_FORM:= $(HX_LIB_OBJ)/form
+
+$(HX_LIB_FORM): hx-library-always | $(HX_LIB_OBJ)
+	@printf '%s\n' 'HX_CHECKED=$(HX_CHECKED)' > $@.new
+	@cmp -s $@.new $@ && rm $@.new || mv $@.new $@
 
 $(HX_LIB_ARCHIVE): $(HX_LIB_OBJS)
 	rm -f $@
@@ -37,8 +48,10 @@ $(HX_LIB_REF_ARCHIVE): $(HX_LIB_REF_OBJS)
 	$(HX_AR) $(HX_ARFLAGS) $@ $^
 endif
 
-# A change to the library's Makefile or to the SDK's flags and rules builds every object anew
-$(HX_LIB_OBJS) $(HX_LIB_REF_OBJS): Makefile ../build/fixed.mk ../build/flags.mk ../build/library.mk
+# A change to the library's Makefile or to the SDK's flags and rules builds every object anew,
+# as a change of form does
+$(HX_LIB_OBJS) $(HX_LIB_REF_OBJS): Makefile ../build/fixed.mk ../build/flags.mk \
+    ../build/form.mk ../build/library.mk $(HX_LIB_FORM)
 
 $(HX_LIB_OBJ)/%.o: src/%.c | $(HX_LIB_OBJ)
 	$(HX_CC) $(HX_CFLAGS) $(HX_LIB_INCLUDES) -MMD -MP -c -o $@ $<

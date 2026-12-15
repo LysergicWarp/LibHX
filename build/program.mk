@@ -36,6 +36,11 @@
 #                      is not set. A font of the program's own is one of its sources, and
 #                      takes no setting.
 #
+# And the form of the build, the one setting that picks other archives of the SDK's (libs.mk):
+#   HX_CHECKED         1 for the checked form: the SDK's libraries with their checks in, and
+#                      HX_CHECKED defined as 1 for the program's own sources (libhxrt's
+#                      <hx/check.h>). 0, the plain form, when it is not set.
+#
 # The SDK fixes the SH-2, GCC's default calling convention, a section for each function and
 # object, and no C library (HX_FIXED, fixed.mk). C++ is built without exceptions and run-time
 # type information. The first use of a local static object takes no lock, and a destructor of
@@ -80,7 +85,8 @@ else
 endif
 
 # What the objects are made with, and what the link is, beside the files themselves
-HX_PROGRAM_FLAGS:= HX_CC HX_CXX HX_PROGRAM_CFLAGS HX_PROGRAM_CXXFLAGS HX_PROGRAM_ASFLAGS
+HX_PROGRAM_FLAGS:= HX_CC HX_CXX HX_PROGRAM_CFLAGS HX_PROGRAM_CXXFLAGS HX_PROGRAM_ASFLAGS \
+    HX_CHECKED
 HX_PROGRAM_SETTINGS:= HX_SOURCES HX_STACK HX_STACK_SIZE HX_CART_JOIN HX_IP_FIRST_READ \
     HX_FONT HX_PROGRAM_ARCHIVES HX_OBJCOPY
 

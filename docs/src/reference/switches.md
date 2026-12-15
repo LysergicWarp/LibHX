@@ -8,10 +8,12 @@ Every choice of speed or behaviour the SDK leaves to the program.
 | [`HX_STACK_SIZE`](#hx_stack_size) | The size of the stack at the top of Work RAM-H | The Makefile | `0x4000` |
 | [`HX_CART_JOIN`](#hx_cart_join) | The 1 Mbyte RAM cartridge's memory as one run, where the cartridge allows. Experimental | The Makefile | `0` |
 | [`HX_FONT`](#hx_font) | The primary font, one of the SDK's | The Makefile | `unscii8` |
+| [`HX_CHECKED`](#hx_checked) | The form of the build: plain, or checked, with the SDK's checks in | The Makefile | `0`, the plain form |
 | [The level](#the-programs-level) | How the program's own code is optimised | The Makefile, in `HX_PROGRAM_CFLAGS` | No optimisation |
 
 - A switch in the Makefile is set ahead of the include of `build/program.mk`.
-- The SDK's libraries are the same archives whatever a program picks.
+- The SDK's libraries are the same archives whatever a program picks, but for `HX_CHECKED`,
+  which picks the form they are built in.
 - No switch is a call yet.
 - A function's `_round` or `_fast` form is not a switch. It is picked a call at a time, by its
   name: [Fixed-point math](../guides/math.md#names).
@@ -78,6 +80,23 @@ the [fatal error screen](../guides/fatal.md).
   takes no setting and does not replace the primary font.
 - A program that defines `hx_font` itself does not link.
 
+## HX_CHECKED
+
+```make
+HX_CHECKED:= 1
+```
+
+| Value | Form | What |
+| --- | --- | --- |
+| `0` | Plain | The program as it ships. A check is no code |
+| `1` | Checked | The SDK's libraries with their checks in, and `hx_check` in the program's own code. A check that fails ends on the fatal error screen |
+
+- The checked form's sources see `HX_CHECKED` defined as 1, the SDK's and the program's.
+- The checked form is larger and slower, and its functions are at other addresses. What a
+  program computes is the same in both.
+- The checked form's stack is 4 bytes less: its lowest long is a guard word.
+- Another value stops the build.
+
 ## The program's level
 
 ```make
@@ -98,6 +117,7 @@ one for its C++.
   `HX_CART_JOIN` set.
 - [Text](../guides/text.md#the-primary-font): the primary font, and a font of the program's
   own.
+- [Checks](../guides/checks.md): the checked form, and a check of the program's own.
 - [Startup and the linker script](../in-depth/startup.md#the-stack-below-the-program): what
   lies under the low stack.
 - [The build](../in-depth/build.md#what-the-sdk-fixes): the flags the SDK fixes, and why.

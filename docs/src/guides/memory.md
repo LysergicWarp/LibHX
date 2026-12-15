@@ -57,6 +57,9 @@ HX_STACK:= low
 const uintptr_t size = (uintptr_t)hx_stack_end - (uintptr_t)hx_stack_start;
 ```
 
+In the checked form of a build the stack's lowest long is a guard word, which shows a stack
+that ran past its end: [Checks](checks.md#the-stack).
+
 ## Copying and filling
 
 `<string.h>` has the C library's four memory functions:

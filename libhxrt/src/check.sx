@@ -1,0 +1,43 @@
+/* hx_check_stack, which the checked form alone has: the fatal error screen when the stack's
+ * guard word is not what startup wrote.
+ *
+ * It goes on to hx_fatal by a jump, with PR as the caller left it. So the screen's PC and PR
+ * are where the caller's call returns to, and not an address in here. The jump is through
+ * r3, so the screen has the look itself too: R0 is the word found, R1 where, and R2 the
+ * guard word. */
+
+#include "stack.h"
+
+        .section .text.hx_check_stack, "ax", @progbits
+
+        .align 2
+        .global _hx_check_stack
+        .type _hx_check_stack, @function
+_hx_check_stack:
+        mov.l   .Lstack_start, r1
+        mov.l   .Lguard, r2
+        mov.l   @r1, r0
+        cmp/eq  r2, r0
+        bf      1f
+        rts
+        nop
+1:
+        mov.l   .Lfatal, r3
+        mov.l   .Lmessage, r4
+        jmp     @r3
+        nop
+
+        .align 2
+.Lstack_start:
+        .long   hx_stack_start
+.Lguard:
+        .long   HX_PRIV_STACK_GUARD
+.Lfatal:
+        .long   _hx_fatal
+.Lmessage:
+        .long   .Lmessage_text
+
+        .section .rodata.hx_check_stack, "a", @progbits
+
+.Lmessage_text:
+        .asciz  "Check failed in hx_check_stack\nThe stack's guard word is gone"

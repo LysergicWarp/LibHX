@@ -24,6 +24,7 @@ $(HX_FONT_PRIMARIES): $(HX_LIB_OBJ)/primary-%.o: primary.c | $(HX_LIB_OBJ)
 
 # A change to the list of fonts builds every object anew, as one to the Makefile does
 $(HX_LIB_OBJS): fonts.mk
-$(HX_FONT_PRIMARIES): Makefile fonts.mk ../build/fixed.mk ../build/flags.mk ../build/library.mk
+$(HX_FONT_PRIMARIES): Makefile fonts.mk ../build/fixed.mk ../build/flags.mk ../build/form.mk \
+    ../build/library.mk $(HX_LIB_FORM)
 
 -include $(HX_FONT_PRIMARIES:.o=.d)

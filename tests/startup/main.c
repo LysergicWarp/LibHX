@@ -25,9 +25,6 @@ extern volatile uint32_t low_data_start[] __asm__("hx_low_ram_data");
 extern volatile uint32_t low_data_end[] __asm__("hx_low_ram_data_end");
 extern volatile uint32_t low_data_load[] __asm__("hx_low_ram_data_load");
 
-/* Says the first main has run. In the stack's lowest long, which no call here reaches */
-#define SECOND 0x326E6421U
-
 #define WORK_RAM_LOW 0x002U
 #define HIGH_RAM_END 0x06100000U
 #define LOW_STACK_START 0x06001000U
@@ -35,6 +32,10 @@ extern volatile uint32_t low_data_load[] __asm__("hx_low_ram_data_load");
 
 /* main's own frame and what startup may have pushed are within this of the stack's end */
 #define STACK_USED_AT_MOST 0x100U
+
+/* 1 until the first main has run. An initial value in Work RAM-H is the loaded file's own
+ * bytes, and startup does not bring it back: the second main finds the 0 */
+static volatile uint32_t first = 1;
 
 static volatile uint32_t data = 0x11223344;
 static volatile uint16_t data_words[3] = { 0x5566, 0x7788, 0x99AA };
@@ -98,7 +99,6 @@ unlike(void)
 int
 main(void)
 {
-        volatile uint32_t * const second = (volatile uint32_t *)hx_stack_start;
         const uintptr_t stack_start = (uintptr_t)hx_stack_start;
         const uintptr_t stack_end = (uintptr_t)hx_stack_end;
         const uintptr_t frame = (uintptr_t)__builtin_frame_address(0);
@@ -109,16 +109,15 @@ main(void)
         uint32_t low_bss_left;
         uint32_t bytes;
 
-        if (*second != SECOND) {
+        if (first) {
                 /* The report and its state are in .bss too. Nothing here needs them */
                 fill(bss_start, bss_end);
                 fill(low_bss_start, low_bss_end);
                 fill(low_data_start, low_data_end);
                 SH2_CACHE->ccr = 0;
-                *second = SECOND;
+                first = 0;
                 hx_start();
         }
-        *second = 0;
 
         /* Read ahead of the first row, which writes to .bss */
         bss_left = left(bss_start, cart) | left(cart_end, bss_end);

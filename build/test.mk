@@ -15,15 +15,21 @@
 #                          from that frame on, counted from 1, the button of the pad at that
 #                          port, counted from 0, is held for 1 and let go for 0. A button is
 #                          the number of a libretro joypad's.
+#   HX_TEST_FORMS          the forms of the build tools/hx-test.ps1 runs it in: plain, or
+#                          checked, or the two words. The two when it is not set. A test names
+#                          one where its result is that form's alone: a picture that holds an
+#                          address of its own code, which is another in the other form.
 #   HX_TEST_SCREEN_LINES  the picture its run is to show, from the top: each <lines>:<colour>
 #                          is that many lines of one colour. A colour is 4 hexadecimal digits,
-#                          the 15 bits VDP2 has it in: 5 each of blue, green and red.
+#                          the 15 bits VDP2 has it in: 5 each of blue, green and red. Or ----,
+#                          for pixels of any colour: what the test has no way to know.
 #   HX_TEST_SCREEN_PICTURE in place of HX_TEST_SCREEN_LINES, a file that holds the picture,
 #                          for lines of more than one colour. A line of it is
 #                              <lines> <pixels>:<colour> <pixels>:<colour> ...
 #                          that many lines of the picture, each those runs of pixels from the
 #                          left. The pixels of a line add up to the width. A number is 1 to
-#                          9999. A # starts a comment.
+#                          9999. A colour is as HX_TEST_SCREEN_LINES has it, ---- too. A #
+#                          starts a comment.
 #   HX_TEST_SCREEN_WIDTH   the picture's width in pixels, with either
 #   HX_TEST_SCREEN_BORDER  the colour around the picture, with either
 #
@@ -32,6 +38,10 @@
 #   HX_BIOS          the BIOS file (disc.mk)
 #   HX_TEST_REGION   the region of the console the disc is run on: na, eu or jp. na when it
 #                    is not given. A test's sources see HX_TEST_PAL, 1 for eu and 0 otherwise.
+#   HX_CHECKED       1 for the disc in the checked form (program.mk). The plain form when it
+#                    is not given. A disc is built in either form, whatever HX_TEST_FORMS says.
+#
+# make hx-test-forms writes the test's forms, one a line, and builds nothing.
 #
 # The disc is HX_OUT/<folder>.cue, the program HX_OUT/<folder>.elf, and HX_OUT/<folder>.nm
 # lists the program's symbols, the report's among them, each with its address and size.
@@ -54,6 +64,14 @@ ifeq ($(filter na eu jp,$(HX_TEST_REGION)),)
 endif
 HX_TEST_PAL:= -DHX_TEST_PAL=$(if $(filter eu,$(HX_TEST_REGION)),1,0)
 
+HX_TEST_FORMS?= plain checked
+ifeq ($(strip $(HX_TEST_FORMS)),)
+  $(error HX_TEST_FORMS is empty. It is plain, or checked, or the two words)
+endif
+ifneq ($(filter-out plain checked,$(HX_TEST_FORMS)),)
+  $(error HX_TEST_FORMS is $(HX_TEST_FORMS). It is plain, or checked, or the two words)
+endif
+
 # The names the right sides use come with program.mk
 HX_PROGRAM_CFLAGS= -std=c23 -O2 -g $(HX_WARNINGS) $(HX_C_WARNINGS) $(HX_TEST_CPPFLAGS) \
     $(HX_TEST_PAL) $(HX_TEST_CFLAGS)
@@ -62,9 +80,12 @@ HX_PROGRAM_CXXFLAGS= -std=c++23 -O2 -g $(HX_WARNINGS) $(HX_TEST_CPPFLAGS) $(HX_T
 HX_PROGRAM_ASFLAGS= -Wa,--fatal-warnings
 HX_PROGRAM_ARCHIVES= $(HX_TEST_ARCHIVES)
 
-.PHONY: all
+.PHONY: all hx-test-forms
 
 all:
+
+hx-test-forms:
+	@printf '%s\n' $(sort $(HX_TEST_FORMS))
 
 include $(HX_ROOT)/build/program.mk
 
@@ -157,9 +178,9 @@ $(HX_PROGRAM).screen: hx-program-always $(HX_TEST_SCREEN_PICTURE)
 	@if [ -s $@.new ] && [ "$$(wc -l < $@.new)" -lt 2 ]; then \
 	    echo 'The picture has no line.' >&2; \
 	    rm $@.new; exit 1; fi
-	@if sed 1d $@.new | grep -Evq '^[1-9][0-9]{0,3}( [1-9][0-9]{0,3}:[0-9a-f]{4})+$$'; then \
-	    echo 'The picture holds a line that is no count of lines and runs of <pixels>:<colour>, each number 1 to 9999 and the colour 4 hexadecimal digits in lower case:' >&2; \
-	    sed 1d $@.new | grep -Ev '^[1-9][0-9]{0,3}( [1-9][0-9]{0,3}:[0-9a-f]{4})+$$' >&2; \
+	@if sed 1d $@.new | grep -Evq '^[1-9][0-9]{0,3}( [1-9][0-9]{0,3}:([0-9a-f]{4}|----))+$$'; then \
+	    echo 'The picture holds a line that is no count of lines and runs of <pixels>:<colour>, each number 1 to 9999 and the colour 4 hexadecimal digits in lower case or ----:' >&2; \
+	    sed 1d $@.new | grep -Ev '^[1-9][0-9]{0,3}( [1-9][0-9]{0,3}:([0-9a-f]{4}|----))+$$' >&2; \
 	    rm $@.new; exit 1; fi
 	@if ! awk 'NR == 1 { width = $$1; next } { pixels = 0; for (run = 2; run <= NF; run++) { split($$run, part, ":"); pixels += part[1] } if (pixels != width) { print > "/dev/stderr"; bad = 1 } } END { exit bad }' $@.new; then \
 	    echo 'The pixels of those lines of the picture do not add up to its width.' >&2; \

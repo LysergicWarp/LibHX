@@ -66,9 +66,32 @@ HX_PROGRAM_CFLAGS= -std=c23 -O2 $(HX_WARNINGS) $(HX_C_WARNINGS)
 A choice the SDK leaves to the program is a setting in its Makefile. It reaches the link as a
 symbol, so the libraries are the same archives whatever a program picks. `HX_STACK`,
 `HX_STACK_SIZE`, `HX_CART_JOIN` and `HX_IP_FIRST_READ` are the ones so far. `HX_FONT` reaches
-the link as an object, [below](#the-fonts).
+the link as an object, [below](#the-fonts). `HX_CHECKED` picks other archives:
+[the two forms](#the-two-forms).
 
 [Switches](../reference/switches.md) lists what a program may toggle.
+
+## The two forms
+
+`HX_CHECKED` is the one setting that does not reach the link as a symbol. The checked form's
+checks are code in the libraries, so each form has objects and archives of its own:
+
+| Form | The SDK's objects and archives |
+| --- | --- |
+| Plain | `HX_OUT` |
+| Checked | `HX_OUT/checked` |
+
+- A build makes the one form the program names. The other form's files stay as they are, so
+  a change of form builds none of the SDK a second time.
+- The checked form's sources, the SDK's and the program's, are compiled with `HX_CHECKED`
+  defined as 1. The plain form's are given no define: its command lines, and so its bytes,
+  are what they would be without the checked form.
+- `<hx/check.h>` defines `HX_CHECKED` as 0 where the build has not defined it.
+- The program's own objects are in one folder for both forms. A change of form builds them
+  anew.
+- The fonts are built for each form as the libraries are. They hold no check.
+- A library alone takes the form the same way: `make HX_OUT=<folder> HX_CHECKED=1`. A folder
+  holds one form's objects, and a build of the other form into it makes them all anew.
 
 ## The fonts
 
@@ -81,7 +104,8 @@ do, into two things:
 | `HX_OUT/fonts/primary-<font>.o` | For each font, an object that defines `hx_font` as that font |
 
 - The link takes the one object `HX_FONT` names, then the archive. So the fonts are the same
-  files whatever a program picks, as the libraries are.
+  files whatever font a program picks, as the libraries are.
+- In the checked form both are under `HX_OUT/checked`: [the two forms](#the-two-forms).
 - That object's definition of `hx_font` is an ordinary one. A second definition, in the
   program, stops the link.
 - What nothing reaches is dropped, as everywhere: a font that is not named holds no bytes.

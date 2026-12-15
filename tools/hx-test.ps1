@@ -1,10 +1,15 @@
 # Builds each test disc from nothing, runs it on Beetle Saturn and reads its report.
 #
 #   pwsh tools/hx-test.ps1 [-Runner <folder>] [-RunnerImage <image>] [-Bios <file>]
-#       [-Out <folder>] [-Image <image>] [-Region na|eu|jp] [-Frames <count>] [<test> ...]
+#       [-Out <folder>] [-Image <image>] [-Region na|eu|jp] [-Form both|plain|checked]
+#       [-Frames <count>] [<test> ...]
 #
 # A test is a folder tests/<group>/<name> of the clone, named here as <group>/<name>:
 # startup/high-stack. With none named, every test runs.
+#
+# A test runs once in each form of the build it names (HX_TEST_FORMS, build/test.mk): the
+# plain one and the checked one, unless it names one alone. Each run is built, run and read
+# on its own, and each has to pass. A test whose Makefile make refuses fails, as one run.
 #
 #   -Runner        a folder that holds beetle-runner, a program that runs a libretro core
 #                  without a window, and mednafen_saturn_libretro.so, the Beetle Saturn core.
@@ -13,28 +18,32 @@
 #   -RunnerImage   the image the two run in. HX_RUNNER_IMAGE when it is not given.
 #   -Bios          the BIOS file. HX_BIOS when it is not given.
 #   -Out           where the builds and the results go. out, in the clone, when it is not
-#                  given. A test's folder there is emptied first.
+#                  given. A run's folder there is emptied first.
 #   -Image         the toolchain image
 #   -Region        the region the disc runs in. A test is built for it too (HX_TEST_REGION,
 #                  build/test.mk).
+#   -Form          the forms to run: both, or plain or checked alone. both when it is not
+#                  given. A test that does not name a form is not run in it.
 #   -Frames        the frames a disc gets to leave its report
 #
-# Each test is built twice, with the clone and the build at other places the second time, and
-# the archives, the program and the disc image have to be the same bytes. The first build's
-# disc is run until the report's mark is in work RAM. A test passes when its report is whole
-# and every row in it passes. A note in it is a value to read, in report.txt: it is no row.
+# For each run the test is built twice, with the clone and the build at other places the
+# second time, and the archives, the program and the disc image have to be the same bytes. The
+# first build's disc is run until the report's mark is in work RAM. A run passes when its
+# report is whole and every row in it passes. A note in it is a value to read, in report.txt:
+# it is no row.
 #
 # A test may name the picture its run is to show (HX_TEST_SCREEN_LINES or
 # HX_TEST_SCREEN_PICTURE, build/test.mk). Its disc is then run again, with no stop, two frames
 # past the one the report was found after. That frame's screenshot has to be the picture, pixel
-# for pixel.
+# for pixel, but for the pixels the picture leaves at any colour.
 #
 # In -Out: run.txt names the clone's commit, the toolchain image and its checksum, the runner's
-# image and the BIOS's checksum. A test's folder holds its two builds (first, second),
-# build.log, the runner's result.json and log.txt, and report.txt. With a picture it holds
-# screen.bmp too, and the second run's screen.json and screen-log.txt.
+# image and the BIOS's checksum. A test's folder holds a folder for each form it ran in, plain
+# and checked. That one holds its two builds (first, second), build.log, the runner's
+# result.json and log.txt, and report.txt. With a picture it holds screen.bmp too, and the
+# second run's screen.json and screen-log.txt.
 #
-# The exit code is 0 when every test passes.
+# The exit code is 0 when every run passes.
 #
 # The runner is called as
 #
@@ -70,6 +79,7 @@ param(
     [string] $Out,
     [string] $Image = "hx/toolchain:gcc-16.2.0-binutils-2.47",
     [ValidateSet("na", "eu", "jp")] [string] $Region = "na",
+    [ValidateSet("both", "plain", "checked")] [string] $Form = "both",
     [int] $Frames = 3600,
     [Parameter(ValueFromRemainingArguments)] [string[]] $Tests
 )
@@ -150,6 +160,30 @@ $checksum = docker run --rm $Image sh -c "tail -n 1 /opt/sh2eb-elf/versions.txt"
     "BIOS: sha256:$((Get-FileHash -LiteralPath $biosPath -Algorithm SHA256).Hash.ToLower())"
 ) | Set-Content -LiteralPath (Join-Path $Out "run.txt")
 
+# The forms each test names, asked of its Makefile: a line for each test, its name and then
+# its forms. One run of the image for all of them, which builds nothing
+$forms = @{}
+$listed = docker run --rm --mount "type=bind,source=$clone,target=/hx,readonly" $Image sh -c `
+    'for test in $@; do echo $test $(make -s -C /hx/tests/$test HX_OUT=/tmp/forms hx-test-forms); done' `
+    sh @Tests 2>&1
+if ($LASTEXITCODE -ne 0) {
+    throw "The tests' forms are not to be read: docker failed with $LASTEXITCODE."
+}
+# A Makefile that make refuses leaves its test without forms, and make's own lines here. That
+# test fails, and the others run
+$unread = @()
+foreach ($line in $listed | ForEach-Object { "$_" }) {
+    $test, $named = $line.Trim().Split(" ", [StringSplitOptions]::RemoveEmptyEntries)
+    $named = @($named)
+    if ($Tests -contains $test -and $named -and
+        -not ($named | Where-Object { $_ -notin "plain", "checked" })) {
+        $forms[$test] = $named
+    } elseif ($Tests -notcontains $line.Trim()) {
+        $unread += $line
+    }
+}
+$asked = if ($Form -eq "both") { @("plain", "checked") } else { @($Form) }
+
 # The two places a test is built at: the clone, and the folder of the build
 $places = @(
     @{ Name = "first"; Clone = "/hx"; Build = "/out" }
@@ -162,7 +196,7 @@ $captureSize = 4096
 # The screenshot against the picture a test names: its width and the colour around it, then
 # lines of a count of lines and their runs of pixels from the left, each <pixels>:<colour>. The
 # picture sits in the screenshot's middle. A colour is compared by the 5 bits of each of blue,
-# green and red.
+# green and red. A run of ---- is pixels of any colour.
 function Compare-Screen {
     param([string] $Path, [string[]] $Screen)
 
@@ -174,14 +208,16 @@ function Compare-Screen {
     # A line of the picture is its pixels' colours. Lines that are the same share one list
     $lines = [Collections.Generic.List[int[]]]::new()
     foreach ($text in $Screen | Select-Object -Skip 1) {
-        if ($text -cnotmatch '^(\d+)((?: \d+:[0-9a-f]{4})+)$') {
+        if ($text -cnotmatch '^(\d+)((?: \d+:(?:[0-9a-f]{4}|----))+)$') {
             return "the test's picture holds a line that is no count of lines and runs of <pixels>:<colour>: $text"
         }
         $count = [int] $Matches[1]
         $pixels = [Collections.Generic.List[int]]::new()
         foreach ($run in $Matches[2].Trim().Split(" ")) {
             $length, $color = $run.Split(":")
-            $pixels.AddRange([int[]] (@([Convert]::ToInt32($color, 16) -band 0x7FFF) * [int] $length))
+            # Any colour is a number no pixel has
+            $wanted = if ($color -ceq "----") { -1 } else { [Convert]::ToInt32($color, 16) -band 0x7FFF }
+            $pixels.AddRange([int[]] (@($wanted) * [int] $length))
         }
         if ($pixels.Count -ne $width) {
             return "the test's picture holds a line of $($pixels.Count) pixels, and its width is ${width}: $text"
@@ -220,7 +256,7 @@ function Compare-Screen {
             # A pixel is blue, green, red and a byte of nothing
             $got = (([int] $bytes[$at] -shr 3) -shl 10) -bor (([int] $bytes[$at + 1] -shr 3) -shl 5) -bor
                 ([int] $bytes[$at + 2] -shr 3)
-            if ($got -ne $wanted) {
+            if ($wanted -ge 0 -and $got -ne $wanted) {
                 return ("the screenshot's column $x of line $y is {0:x4}, and the test names {1:x4}" -f
                     $got, $wanted)
             }
@@ -231,10 +267,11 @@ function Compare-Screen {
 }
 
 function Test-Disc {
-    param([string] $Test)
+    param([string] $Test, [string] $Form)
 
     $group, $name = $Test.Split("/")
-    $folder = Join-Path $Out $Test
+    $folder = Join-Path (Join-Path $Out $Test) $Form
+    $checked = if ($Form -eq "checked") { 1 } else { 0 }
     if (Test-Path -LiteralPath $folder) {
         Remove-Item -LiteralPath $folder -Recurse -Force
     }
@@ -250,7 +287,7 @@ function Test-Disc {
             --mount "type=bind,source=$biosPath,target=/bios.bin,readonly" `
             --workdir "$($place.Clone)/tests/$group/$name" `
             $Image make "--jobs=$jobs" "HX_OUT=$($place.Build)" HX_BIOS=/bios.bin `
-            "HX_TEST_REGION=$Region" 2>&1
+            "HX_TEST_REGION=$Region" "HX_CHECKED=$checked" 2>&1
         $failed = $LASTEXITCODE -ne 0
         $log | ForEach-Object { "$_" } | Add-Content -LiteralPath (Join-Path $folder "build.log")
         if ($failed) {
@@ -265,15 +302,17 @@ function Test-Disc {
         }
     }
 
+    # The checked form's archives are in a folder of the build, so every folder is looked into
     $first = Join-Path $folder "first"
     $second = Join-Path $folder "second"
-    $same = @(Get-ChildItem -LiteralPath $first -File |
+    $same = @(Get-ChildItem -LiteralPath $first -File -Recurse |
         Where-Object { $_.Extension -in ".a", ".elf", ".bin", ".nm", ".iso", ".cue" })
     foreach ($file in $same) {
-        $other = Join-Path $second $file.Name
+        $path = [IO.Path]::GetRelativePath($first, $file.FullName)
+        $other = Join-Path $second $path
         if (-not (Test-Path -LiteralPath $other) -or
             (Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $other).Hash) {
-            return "$($file.Name) is not the same bytes at the two places"
+            return "$path is not the same bytes at the two places"
         }
     }
 
@@ -418,20 +457,35 @@ function Test-Disc {
     return $null
 }
 
+$runs = 0
 $failures = 0
 foreach ($test in $Tests) {
-    $rowsPassed = 0
-    $failure = Test-Disc $test
-    if ($failure) {
+    if (-not $forms.ContainsKey($test)) {
+        $runs++
         $failures++
-        "FAIL $test`: $failure"
-    } else {
-        "pass $test`: $rowsPassed rows"
+        "FAIL $test`: its forms are not to be read (make hx-test-forms):`n" +
+            (($unread | ForEach-Object { "    $_" }) -join "`n")
+        continue
+    }
+    foreach ($one in $asked | Where-Object { $forms[$test] -contains $_ }) {
+        $runs++
+        $rowsPassed = 0
+        $failure = Test-Disc $test $one
+        if ($failure) {
+            $failures++
+            "FAIL $test $one`: $failure"
+        } else {
+            "pass $test $one`: $rowsPassed rows"
+        }
     }
 }
-if ($failures) {
-    "$failures of $($Tests.Count) tests failed. Results in $Out"
+if (-not $runs) {
+    "No test named runs in the $Form form."
     exit 1
 }
-"$($Tests.Count) tests passed. Results in $Out"
+if ($failures) {
+    "$failures of $runs runs failed. Results in $Out"
+    exit 1
+}
+"$runs runs passed. Results in $Out"
 exit 0

@@ -65,7 +65,11 @@ extern "C" {
  * abort (<stdlib.h>) and a return from main end on the screen as well.
  *
  * An exception with the screen under way gets no second screen: it would come again from the
- * second as it did from the first. The back screen alone is shown then, in red. */
+ * second as it did from the first. The back screen alone is shown then, in red.
+ *
+ * In the checked form of a build (<hx/check.h>) the screen has one more line, two lines below
+ * the registers, when the guard word at the stack's end is not what startup wrote: "The stack
+ * ran past its end". It is there whatever brought the screen up. */
 
 /** The SH-2's registers at an error, for hx_fatal_with.
  *

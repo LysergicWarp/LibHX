@@ -54,3 +54,7 @@ pwsh tools/hx-make.ps1 -Project out -C /hx/libhxmath HX_OUT=/work
 
 `HX_OUT` holds no space. The same sources and toolchain give the same archives, byte for byte,
 wherever the clone and `HX_OUT` are.
+
+`HX_CHECKED=1` builds the library's [checked form](build.md#the-two-forms), and
+`make headers HX_CHECKED=1` checks the headers as that form's sources see them. A folder
+holds one form's objects: a build of the other form into it makes them all anew.
