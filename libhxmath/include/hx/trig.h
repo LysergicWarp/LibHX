@@ -4,7 +4,10 @@
 #include <hx/types.h>
 
 /** @file
- * Sine, cosine, tangent and atan2. */
+ * Sine, cosine, tangent and atan2.
+ *
+ * The checked form (<hx/check.h>) checks the pointer hx_sincos and hx_sincos_fast are given
+ * for a null pointer, and the plain form does not. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,9 +50,11 @@ hx_cos(hx_angle_t angle)
 }
 
 /** hx_sin and hx_cos of one angle */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_sincos(hx_angle_t angle, hx_sincos_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_sincos, result);
+
         result->sine = hx_sin(angle);
         result->cosine = hx_cos(angle);
 }
@@ -70,9 +75,11 @@ hx_cos_fast(hx_angle_t angle)
 }
 
 /** hx_sin_fast and hx_cos_fast of one angle */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_sincos_fast(hx_angle_t angle, hx_sincos_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_sincos_fast, result);
+
         *result = hx_priv_sincos[(uint16_t)angle >> 4];
 }
 

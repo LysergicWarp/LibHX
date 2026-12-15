@@ -1,6 +1,7 @@
 #include <hx/vec2.h>
 #include <hx/vec3.h>
 
+#include "check.h"
 #include "length.h"
 
 /* The size of b less a, taken whole: under 2^32 for any two values */
@@ -121,6 +122,8 @@ length_exact(uint32_t x, uint32_t y, uint32_t z, uint64_t square)
 hx_fix16_t
 hx_vec3_length(const hx_vec3_t *v)
 {
+        CHECK_POINTER(hx_vec3_length, v);
+
         const uint32_t x = magnitude(v->x);
         const uint32_t y = magnitude(v->y);
         const uint32_t z = magnitude(v->z);
@@ -135,6 +138,9 @@ hx_vec3_length(const hx_vec3_t *v)
 hx_fix16_t
 hx_vec3_distance(const hx_vec3_t *a, const hx_vec3_t *b)
 {
+        CHECK_POINTER(hx_vec3_distance, a);
+        CHECK_POINTER(hx_vec3_distance, b);
+
         const uint32_t x = apart(a->x, b->x);
         const uint32_t y = apart(a->y, b->y);
         const uint32_t z = apart(a->z, b->z);
@@ -149,6 +155,8 @@ hx_vec3_distance(const hx_vec3_t *a, const hx_vec3_t *b)
 hx_fix16_t
 hx_vec2_length(const hx_vec2_t *v)
 {
+        CHECK_POINTER(hx_vec2_length, v);
+
         const uint32_t x = magnitude(v->x);
         const uint32_t y = magnitude(v->y);
 
@@ -162,6 +170,9 @@ hx_vec2_length(const hx_vec2_t *v)
 hx_fix16_t
 hx_vec2_distance(const hx_vec2_t *a, const hx_vec2_t *b)
 {
+        CHECK_POINTER(hx_vec2_distance, a);
+        CHECK_POINTER(hx_vec2_distance, b);
+
         const uint32_t x = apart(a->x, b->x);
         const uint32_t y = apart(a->y, b->y);
 
@@ -208,11 +219,17 @@ normalized(const hx_vec2_t *v, hx_vec2_t *result, uint32_t half)
 void
 hx_vec2_normalize(const hx_vec2_t *v, hx_vec2_t *result)
 {
+        CHECK_POINTER(hx_vec2_normalize, v);
+        CHECK_POINTER(hx_vec2_normalize, result);
+
         normalized(v, result, 0);
 }
 
 void
 hx_vec2_normalize_round(const hx_vec2_t *v, hx_vec2_t *result)
 {
+        CHECK_POINTER(hx_vec2_normalize_round, v);
+        CHECK_POINTER(hx_vec2_normalize_round, result);
+
         normalized(v, result, HALF);
 }

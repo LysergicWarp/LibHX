@@ -10,6 +10,7 @@
  * between the two changes it. The same holds from a sign's compare to its branch at the end.
  * The work under a multiply is whatever does not need its product. */
 
+#include "check.h"
 #include "layout.h"
 
         .macro  NORMALIZE name, round
@@ -42,6 +43,8 @@
         .global _\name
         .type _\name, @function
 _\name:
+        CHECK_POINTER r4, \name, v
+        CHECK_POINTER r5, \name, result
         mov.l   @r4, r1
         mov.l   @(HX_VEC3_Y, r4), r2
         mov.l   @(HX_VEC3_Z, r4), r3

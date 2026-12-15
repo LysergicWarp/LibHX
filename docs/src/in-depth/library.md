@@ -19,8 +19,10 @@ libhxrt's `include/` also holds the C library's headers, under their standard na
 ## Headers
 
 libhxmath's public headers depend on `stdint.h`, `stddef.h` and the divide unit's
-[register map](../guides/registers.md). C11 is the oldest C a program is written in, and the
-headers are taken from C++ as they are.
+[register map](../guides/registers.md). In the [checked form](../guides/checks.md) they take
+libhxrt's `<hx/check.h>` in too, for their checks, and the library's build has libhxrt's
+headers on its include path for that form alone. C11 is the oldest C a program is written in,
+and the headers are taken from C++ as they are.
 
 `make headers` in a library's folder checks each public header alone, as C11, C23 and C++23,
 with the SDK's warnings and those of strict ISO as errors. A header has to take in all it

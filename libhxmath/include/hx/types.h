@@ -6,6 +6,25 @@
 /** @file
  * The math types, their literals, and the conversions between them. */
 
+/* A function of the library's headers checks a pointer it is given with HX_PRIV_MATH_POINTER.
+ * The checked form (libhxrt's <hx/check.h>) ends on the fatal error screen for a null pointer,
+ * with the function's name and the pointer's. The plain form has no code for it, and takes no
+ * header of the runtime's.
+ *
+ * Such a function is HX_PRIV_MATH_INLINE: static inline, and in the checked form expanded in
+ * place at every optimisation level. So the place of a failed check is in the function that
+ * made the call, and not in a copy the compiler keeps of this one */
+#if defined(HX_CHECKED) && HX_CHECKED
+#include <hx/check.h>
+
+#define HX_PRIV_MATH_INLINE static inline __attribute__ ((always_inline))
+#define HX_PRIV_MATH_POINTER(function, pointer) \
+        HX_PRIV_CHECK_HERE(function, pointer, #pointer " is a null pointer")
+#else
+#define HX_PRIV_MATH_INLINE static inline
+#define HX_PRIV_MATH_POINTER(function, pointer) ((void)0)
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif

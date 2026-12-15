@@ -1,9 +1,13 @@
 #include <hx/mat.h>
 #include <hx/trig.h>
 
+#include "check.h"
+
 void
 hx_mat_identity(hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_identity, result);
+
         result->rotation[0][0] = HX_FIX14(1.0);
         result->rotation[0][1] = 0;
         result->rotation[0][2] = 0;
@@ -21,6 +25,8 @@ hx_mat_identity(hx_mat_t *result)
 void
 hx_mat_zero(hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_zero, result);
+
         result->rotation[0][0] = 0;
         result->rotation[0][1] = 0;
         result->rotation[0][2] = 0;
@@ -57,36 +63,48 @@ turn(hx_fix14_t sine, hx_fix14_t cosine, hx_mat_t *result, uint32_t from, uint32
 void
 hx_mat_rotation_x(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_x, result);
+
         turn(hx_sin(angle), hx_cos(angle), result, 1, 2, 0);
 }
 
 void
 hx_mat_rotation_y(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_y, result);
+
         turn(hx_sin(angle), hx_cos(angle), result, 2, 0, 1);
 }
 
 void
 hx_mat_rotation_z(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_z, result);
+
         turn(hx_sin(angle), hx_cos(angle), result, 0, 1, 2);
 }
 
 void
 hx_mat_rotation_x_fast(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_x_fast, result);
+
         turn(hx_sin_fast(angle), hx_cos_fast(angle), result, 1, 2, 0);
 }
 
 void
 hx_mat_rotation_y_fast(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_y_fast, result);
+
         turn(hx_sin_fast(angle), hx_cos_fast(angle), result, 2, 0, 1);
 }
 
 void
 hx_mat_rotation_z_fast(hx_angle_t angle, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_z_fast, result);
+
         turn(hx_sin_fast(angle), hx_cos_fast(angle), result, 0, 1, 2);
 }
 
@@ -142,6 +160,8 @@ hx_mat_rotation_yxz(hx_angle_t y, hx_angle_t x, hx_angle_t z, hx_mat_t *result)
         hx_sincos_t turn_x;
         hx_sincos_t turn_z;
 
+        CHECK_POINTER(hx_mat_rotation_yxz, result);
+
         hx_sincos(y, &turn_y);
         hx_sincos(x, &turn_x);
         hx_sincos(z, &turn_z);
@@ -151,6 +171,8 @@ hx_mat_rotation_yxz(hx_angle_t y, hx_angle_t x, hx_angle_t z, hx_mat_t *result)
 void
 hx_mat_rotation_yxz_fast(hx_angle_t y, hx_angle_t x, hx_angle_t z, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_rotation_yxz_fast, result);
+
         turned_yxz(&hx_priv_sincos[(uint16_t)y >> 4], &hx_priv_sincos[(uint16_t)x >> 4],
             &hx_priv_sincos[(uint16_t)z >> 4], result);
 }
@@ -169,6 +191,10 @@ row_by(const hx_fix14_t *row, int32_t x, int32_t y, int32_t z)
 void
 hx_mat_translate(const hx_mat_t *m, const hx_vec3_t *v, hx_mat_t *result)
 {
+        CHECK_POINTER(hx_mat_translate, m);
+        CHECK_POINTER(hx_mat_translate, v);
+        CHECK_POINTER(hx_mat_translate, result);
+
         const int32_t x = v->x;
         const int32_t y = v->y;
         const int32_t z = v->z;
@@ -198,6 +224,10 @@ hx_mat_translate(const hx_mat_t *m, const hx_vec3_t *v, hx_mat_t *result)
 void
 hx_mat_transform_vector(const hx_mat_t *m, const hx_vec3_t *v, hx_vec3_t *result)
 {
+        CHECK_POINTER(hx_mat_transform_vector, m);
+        CHECK_POINTER(hx_mat_transform_vector, v);
+        CHECK_POINTER(hx_mat_transform_vector, result);
+
         const int32_t x = v->x;
         const int32_t y = v->y;
         const int32_t z = v->z;

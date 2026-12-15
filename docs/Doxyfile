@@ -41,6 +41,7 @@ EXTRACT_ALL           = YES
 MACRO_EXPANSION       = YES
 EXPAND_ONLY_PREDEF    = YES
 PREDEFINED            = static= \
-                        "__attribute__(x)="
+                        "__attribute__(x)=" \
+                        HX_PRIV_MATH_INLINE=inline
 EXCLUDE_SYMBOLS       = hx_priv_* HX_PRIV_* HX_MAP_AT
 GENERATE_TREEVIEW     = YES

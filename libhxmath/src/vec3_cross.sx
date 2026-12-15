@@ -7,6 +7,7 @@
  * one's loads and the last coordinate's store, so no read of the product waits for it. r2 keeps
  * the coordinate of a that the next multiply takes again. */
 
+#include "check.h"
 #include "layout.h"
 
         .section .text.hx_vec3_cross, "ax", @progbits
@@ -15,6 +16,9 @@
         .global _hx_vec3_cross
         .type _hx_vec3_cross, @function
 _hx_vec3_cross:
+        CHECK_POINTER r4, hx_vec3_cross, a
+        CHECK_POINTER r5, hx_vec3_cross, b
+        CHECK_POINTER r6, hx_vec3_cross, result
         /* x: a's y by b's z, less a's z by b's y */
         mov.l   @(HX_VEC3_Y, r4), r0
         mov.l   @(HX_VEC3_Z, r5), r1

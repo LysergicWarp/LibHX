@@ -34,7 +34,11 @@ HX_LIB_REF_SOURCES:= \
 	ref_vec3.c \
 	ref_view.c
 
-# The library's headers and the register maps
+# The library's headers and the register maps. The checked form's checks are the runtime's:
+# the plain form takes no header of it
 HX_LIB_INCLUDES:= -Iinclude -I../hw/include
+ifeq ($(HX_CHECKED),1)
+HX_LIB_INCLUDES+= -I../libhxrt/include
+endif
 
 include ../build/library.mk

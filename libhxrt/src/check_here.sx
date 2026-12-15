@@ -1,0 +1,19 @@
+/* void hx_priv_check_here(const char *message), which the checked form alone has: what a
+ * failed check of a function of a header calls. It does not return.
+ *
+ * Such a function is expanded in place, so the place of the failed check is the call of this
+ * itself: PR. It goes on to hx_priv_check_argument with that as place. */
+
+        .section .text.hx_priv_check_here, "ax", @progbits
+
+        .align 2
+        .global _hx_priv_check_here
+        .type _hx_priv_check_here, @function
+_hx_priv_check_here:
+        mov.l   .Largument, r3
+        jmp     @r3
+        sts     pr, r5
+
+        .align 2
+.Largument:
+        .long   _hx_priv_check_argument

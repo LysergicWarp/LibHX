@@ -10,6 +10,7 @@
  *
  * r1 is the sine, r2 the cosine, r3 a, r5 b. */
 
+#include "check.h"
 #include "layout.h"
 
         /* One column of a row, by what it is: k kept, a, b */
@@ -34,6 +35,9 @@
         .global _\name
         .type _\name, @function
 _\name:
+        CHECK_POINTER r4, \name, m
+        CHECK_POINTER r5, \name, turn
+        CHECK_POINTER r6, \name, result
         mov.w   @r5+, r1
         mov.w   @r5, r2
 

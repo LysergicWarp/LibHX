@@ -16,8 +16,8 @@
  * The checked form has, so far:
  *   - hx_check, and hx_check_argument for what a function is given.
  *   - A check for a null pointer in the SDK's calls that take a pointer: the memory
- *     functions, hx_cart_require, vdp2_scroll_format, the text calls and the test report's.
- *     Each header says which of its pointers. libhxmath's calls have none so far.
+ *     functions, hx_cart_require, vdp2_scroll_format, the text calls, the test report's and
+ *     libhxmath's. Each header says which of its pointers.
  *
  * A checked library calls hx_fatal, so the checked form is for a program on libhxrt's
  * startup and linker script (build/program.mk).
@@ -118,6 +118,21 @@ void hx_priv_check_argument(const char *message, void *place) __attribute__((nor
  * address is the PR of the code the interrupt came into, which tells nothing. */
 #define hx_check_argument(function, condition, message) \
         HX_PRIV_CHECK_ARGUMENT(function, condition, message)
+
+/* The same check for a function of one of the SDK's headers that is expanded in place: there
+ * the address hx_check_argument takes is the calling function's return. This one has the
+ * same message, and PC and PR are the check's own place, in the code the function was
+ * expanded into. R4 and R5 are as hx_check_argument has them.
+ *
+ * The header that uses it sees to the expansion: without optimisation the compiler keeps a
+ * copy of a static inline function, and the place would be in that copy. The checked form's
+ * alone: such a header has its own name for the plain form's nothing */
+#if HX_CHECKED
+void hx_priv_check_here(const char *message) __attribute__((noreturn));
+
+#define HX_PRIV_CHECK_HERE(function, condition, message) \
+        ((condition) ? (void)0 : hx_priv_check_here("Check failed in " #function "\n" message))
+#endif
 
 /** Looks for the guard word at the stack's end. With the word as startup wrote it the call
  * does nothing. With another value there it ends on the fatal error screen and never

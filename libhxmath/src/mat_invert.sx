@@ -4,6 +4,7 @@
  * ref_mat.c is the same in C. SR's S bit is taken as clear. Every word is read before the place
  * it goes to is written, so the result may be m. */
 
+#include "check.h"
 #include "layout.h"
 
         .text
@@ -15,6 +16,8 @@
         .global _hx_mat_transpose
         .type _hx_mat_transpose, @function
 _hx_mat_transpose:
+        CHECK_POINTER r4, hx_mat_transpose, m
+        CHECK_POINTER r5, hx_mat_transpose, result
         mov.l   @r4+, r0
         mov.l   @r4+, r1
         mov.l   @r4+, r2
@@ -57,6 +60,8 @@ _hx_mat_transpose:
         .global _hx_mat_invert_rigid
         .type _hx_mat_invert_rigid, @function
 _hx_mat_invert_rigid:
+        CHECK_POINTER r4, hx_mat_invert_rigid, m
+        CHECK_POINTER r5, hx_mat_invert_rigid, result
         add     #-36, r15
         mov.w   @r4+, r0
         placed  0, 0

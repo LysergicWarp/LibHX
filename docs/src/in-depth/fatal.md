@@ -36,6 +36,16 @@ A failed [`hx_check_argument`](../guides/checks.md#what-a-function-is-given) rea
 `hx_fatal` by a jump, with PR set to where the function that made the check returns to. The
 record takes PC from PR, so both are that address.
 
+The SDK's own checks reach it the same way, each from where its place is still known:
+
+- A C function of an archive hands on its return address, as `hx_check_argument` does.
+- An assembly function checks at its entry, where PR is still the caller's.
+- A function of a header is expanded in place and has no return of its own. Its failed check
+  is a call, and that call's own PR is the place: an address in the function of the program
+  that made the call. The checked form marks these functions `always_inline`, so that holds
+  without optimisation and at `-Os` too, where the compiler would keep a copy of one. A call
+  through a pointer to one is a call of such a copy, and its place is in the copy.
+
 ## The vector table's entries
 
 Startup puts an entry on every vector from 4 to 127 of the first SH-2's table, but the NMI's

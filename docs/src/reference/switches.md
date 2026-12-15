@@ -110,6 +110,8 @@ one for its C++.
 
 - A program that names none is built without optimisation.
 - The functions the SDK's headers hold inline are compiled with the program, at its level.
+  In the [checked form](#hx_checked) libhxmath's that take a pointer are expanded in place at
+  every level, for the place of their checks.
 - The SDK's libraries are built at `-O2` whatever the program picks.
 
 ## More detail

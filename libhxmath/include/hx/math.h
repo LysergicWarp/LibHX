@@ -14,7 +14,11 @@
  * - The plain name does not saturate. A form that does says so in its name. The tangent gives its
  *   largest value where it has none.
  * - The plain name is accurate. A _fast form gives up accuracy for speed, by its name.
- * - SR's S bit is clear when a function is called. MACH and MACL are not kept. */
+ * - SR's S bit is clear when a function is called. MACH and MACL are not kept.
+ * - No pointer a function is given is a null pointer. The checked form of a build (libhxrt's
+ *   <hx/check.h>) checks every one, and ends on the fatal error screen with the function's
+ *   name and the pointer's. The plain form checks none. A batch form given a count of 0 reads
+ *   and writes through none of its pointers, and none is checked. */
 
 #ifndef HX_MATH_H
 #define HX_MATH_H

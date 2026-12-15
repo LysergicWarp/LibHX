@@ -150,4 +150,6 @@ lists what it gives.
 
 The checked form's libraries do not link there. A failed check calls `hx_fatal`, and the
 checked form's fatal error screen reads the stack's guard word at `hx_stack_start`, a name of
-libhxrt's linker script. libhxmath alone links in either form: it has no check.
+libhxrt's linker script. libhxmath's checked form is one of them: its headers take
+`<hx/check.h>` in and its failed checks end in libhxrt. Its plain form takes no header of the
+runtime and links alone.

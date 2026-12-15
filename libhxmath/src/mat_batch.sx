@@ -11,6 +11,7 @@
 
 #include <hx/hw/sh2/divu.h>
 
+#include "check.h"
 #include "layout.h"
 
         /* A row of the matrix at r4 by the point at r5, the translation given */
@@ -32,6 +33,9 @@
 _hx_mat_transform_batch:
         tst     r6, r6
         bt      2f
+        CHECK_POINTER r4, hx_mat_transform_batch, m
+        CHECK_POINTER r5, hx_mat_transform_batch, source
+        CHECK_POINTER r7, hx_mat_transform_batch, result
         mov.l   r8, @-r15
         mov.l   @(HX_MAT_TRANSLATION+HX_VEC3_X, r4), r1
         mov.l   @(HX_MAT_TRANSLATION+HX_VEC3_Y, r4), r3
@@ -80,6 +84,13 @@ _hx_mat_transform_batch:
 _hx_mat_project_batch:
         tst     r6, r6
         bt      3f
+#if defined(HX_CHECKED) && HX_CHECKED
+        /* The result is on the stack */
+        mov.l   @r15, r0
+#endif
+        CHECK_POINTER r4, hx_mat_project_batch, m
+        CHECK_POINTER r5, hx_mat_project_batch, source
+        CHECK_POINTER r0, hx_mat_project_batch, result
         mov.l   r8, @-r15
         mov.l   r9, @-r15
         mov.l   r10, @-r15

@@ -7,7 +7,10 @@
 
 /** @file
  * Matrices. A function with one matrix to read may write its result over it, whole. hx_mat_mul
- * may not. */
+ * may not.
+ *
+ * The checked form (<hx/check.h>) checks every pointer a function here is given for a null
+ * pointer, and the plain form checks none. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,50 +49,68 @@ void hx_mat_rotate_z_sincos(const hx_mat_t *m, const hx_sincos_t *turn, hx_mat_t
 /** m by a turn about an axis: the turn is applied to the point first. The turn is by hx_sin and
  * hx_cos of the angle. Each word the turn changes is two products, summed or taken apart whole,
  * then rounded down once */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_x(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
         const hx_sincos_t turn = { hx_sin(angle), hx_cos(angle) };
+
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_x, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_x, result);
 
         hx_mat_rotate_x_sincos(m, &turn, result);
 }
 
 /** @copydoc hx_mat_rotate_x */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_y(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
         const hx_sincos_t turn = { hx_sin(angle), hx_cos(angle) };
+
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_y, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_y, result);
 
         hx_mat_rotate_y_sincos(m, &turn, result);
 }
 
 /** @copydoc hx_mat_rotate_x */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_z(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
         const hx_sincos_t turn = { hx_sin(angle), hx_cos(angle) };
+
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_z, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_z, result);
 
         hx_mat_rotate_z_sincos(m, &turn, result);
 }
 
 /** The same by hx_sin_fast and hx_cos_fast: the turn is that of the angle's top 12 bits */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_x_fast(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_x_fast, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_x_fast, result);
+
         hx_mat_rotate_x_sincos(m, &hx_priv_sincos[(uint16_t)angle >> 4], result);
 }
 
 /** @copydoc hx_mat_rotate_x_fast */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_y_fast(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_y_fast, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_y_fast, result);
+
         hx_mat_rotate_y_sincos(m, &hx_priv_sincos[(uint16_t)angle >> 4], result);
 }
 
 /** @copydoc hx_mat_rotate_x_fast */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_rotate_z_fast(const hx_mat_t *m, hx_angle_t angle, hx_mat_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_z_fast, m);
+        HX_PRIV_MATH_POINTER(hx_mat_rotate_z_fast, result);
+
         hx_mat_rotate_z_sincos(m, &hx_priv_sincos[(uint16_t)angle >> 4], result);
 }
 
@@ -121,7 +142,7 @@ void hx_mat_rotation_yxz_fast(hx_angle_t y, hx_angle_t x, hx_angle_t z, hx_mat_t
 void hx_mat_translate(const hx_mat_t *m, const hx_vec3_t *v, hx_mat_t *result);
 
 /* The view below, the roll given as the sine and cosine of the roll negated, or as 0 for no
- * roll */
+ * roll. It checks no pointer: the two below do */
 void hx_priv_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, const hx_sincos_t *roll,
     hx_mat_t *result);
 
@@ -137,9 +158,13 @@ void hx_priv_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, const hx_
  * Straight along y the camera has no level: it is then taken as facing +z ahead of its tilt. With
  * target at eye it faces +z. The two are under 32768 apart on every axis: past that the
  * difference does not fit and the view faces elsewhere */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, hx_angle_t roll, hx_mat_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_mat_lookat, eye);
+        HX_PRIV_MATH_POINTER(hx_mat_lookat, target);
+        HX_PRIV_MATH_POINTER(hx_mat_lookat, result);
+
         if (roll == 0) {
                 hx_priv_mat_lookat(eye, target, 0, result);
         } else {
@@ -151,10 +176,14 @@ hx_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, hx_angle_t roll, hx
 }
 
 /** The same with the roll by hx_sin_fast and hx_cos_fast, as hx_mat_rotation_z_fast turns */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_mat_lookat_fast(const hx_vec3_t *eye, const hx_vec3_t *target, hx_angle_t roll,
     hx_mat_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, eye);
+        HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, target);
+        HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, result);
+
         hx_priv_mat_lookat(eye, target,
             (roll == 0) ? 0 : &hx_priv_sincos[(uint16_t)-roll >> 4], result);
 }
@@ -180,7 +209,8 @@ hx_fix16_t hx_mat_project(const hx_mat_t *m, const hx_vtx_t *v, hx_fix16_t dista
 
 /** @name Batch forms
  * The batch forms: count points of source, one after another, into as many of result. Each
- * comes out as its single form gives it. A count of 0 does nothing. */
+ * comes out as its single form gives it. A count of 0 does nothing: no pointer is read or
+ * written through, and the checked form checks none. */
 /** @{ */
 
 void hx_mat_transform_batch(const hx_mat_t *m, const hx_vtx_t *source, uint32_t count,

@@ -5,25 +5,36 @@
 #include <hx/fix16.h>
 
 /** @file
- * 3D vectors. */
+ * 3D vectors.
+ *
+ * The checked form (<hx/check.h>) checks every pointer a function here is given for a null
+ * pointer, and the plain form checks none. */
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 /** a plus b. Each coordinate wraps. The result may be a or b */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_vec3_add(const hx_vec3_t *a, const hx_vec3_t *b, hx_vec3_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_add, a);
+        HX_PRIV_MATH_POINTER(hx_vec3_add, b);
+        HX_PRIV_MATH_POINTER(hx_vec3_add, result);
+
         result->x = (hx_fix16_t)((uint32_t)a->x + (uint32_t)b->x);
         result->y = (hx_fix16_t)((uint32_t)a->y + (uint32_t)b->y);
         result->z = (hx_fix16_t)((uint32_t)a->z + (uint32_t)b->z);
 }
 
 /** a less b. Each coordinate wraps. The result may be a or b */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_vec3_sub(const hx_vec3_t *a, const hx_vec3_t *b, hx_vec3_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_sub, a);
+        HX_PRIV_MATH_POINTER(hx_vec3_sub, b);
+        HX_PRIV_MATH_POINTER(hx_vec3_sub, result);
+
         result->x = (hx_fix16_t)((uint32_t)a->x - (uint32_t)b->x);
         result->y = (hx_fix16_t)((uint32_t)a->y - (uint32_t)b->y);
         result->z = (hx_fix16_t)((uint32_t)a->z - (uint32_t)b->z);
@@ -31,9 +42,12 @@ hx_vec3_sub(const hx_vec3_t *a, const hx_vec3_t *b, hx_vec3_t *result)
 
 /** v by a scalar, each coordinate as hx_mul gives it: rounded down, and it wraps. The result may
  * be v */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_vec3_scale(const hx_vec3_t *v, hx_fix16_t scalar, hx_vec3_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_scale, v);
+        HX_PRIV_MATH_POINTER(hx_vec3_scale, result);
+
         result->x = hx_mul(v->x, scalar);
         result->y = hx_mul(v->y, scalar);
         result->z = hx_mul(v->z, scalar);
@@ -41,20 +55,27 @@ hx_vec3_scale(const hx_vec3_t *v, hx_fix16_t scalar, hx_vec3_t *result)
 
 /** a plus b by a scalar: each coordinate is a's plus hx_mul of b's, and it wraps. The result may
  * be a or b */
-static inline void
+HX_PRIV_MATH_INLINE void
 hx_vec3_add_scaled(const hx_vec3_t *a, const hx_vec3_t *b, hx_fix16_t scalar, hx_vec3_t *result)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_add_scaled, a);
+        HX_PRIV_MATH_POINTER(hx_vec3_add_scaled, b);
+        HX_PRIV_MATH_POINTER(hx_vec3_add_scaled, result);
+
         result->x = (hx_fix16_t)((uint32_t)a->x + (uint32_t)hx_mul(b->x, scalar));
         result->y = (hx_fix16_t)((uint32_t)a->y + (uint32_t)hx_mul(b->y, scalar));
         result->z = (hx_fix16_t)((uint32_t)a->z + (uint32_t)hx_mul(b->z, scalar));
 }
 
 /** The three products summed whole, then rounded down once. SR's S bit is taken as clear */
-static inline hx_fix16_t
+HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec3_dot(const hx_vec3_t *a, const hx_vec3_t *b)
 {
         uint32_t high;
         uint32_t low;
+
+        HX_PRIV_MATH_POINTER(hx_vec3_dot, a);
+        HX_PRIV_MATH_POINTER(hx_vec3_dot, b);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -72,13 +93,15 @@ hx_vec3_dot(const hx_vec3_t *a, const hx_vec3_t *b)
 
 /** The squared length, exact for any vector: the sum of the squares with 32 fraction bits. SR's S
  * bit is taken as clear */
-static inline uint64_t
+HX_PRIV_MATH_INLINE uint64_t
 hx_vec3_length_squared(const hx_vec3_t *v)
 {
         const hx_vec3_t *a = v;
         const hx_vec3_t *b = v;
         uint32_t high;
         uint32_t low;
+
+        HX_PRIV_MATH_POINTER(hx_vec3_length_squared, v);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -95,9 +118,11 @@ hx_vec3_length_squared(const hx_vec3_t *v)
 
 /** The squared length as 16.16, hx_vec3_dot of v and itself. It fits while the length is under
  * 181, past that it wraps */
-static inline hx_fix16_t
+HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec3_length_squared_fix16(const hx_vec3_t *v)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_length_squared_fix16, v);
+
         return hx_vec3_dot(v, v);
 }
 
@@ -116,9 +141,11 @@ hx_fix16_t hx_vec3_length(const hx_vec3_t *v);
  * is rooted alone: the root of a whole number read as 16.16 is its root by 1/256, so it goes up
  * by 8. The whole part can pass hx_fix16_t, so from 2^30 up a quarter of it is rooted and goes up
  * by 9 */
-static inline hx_fix16_t
+HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec3_length_fast(const hx_vec3_t *v)
 {
+        HX_PRIV_MATH_POINTER(hx_vec3_length_fast, v);
+
         const uint64_t square = hx_vec3_length_squared(v);
         const uint32_t whole = (uint32_t)(square >> 32);
         /* The squared length cut to 16.16, while the whole part is under 32768 */

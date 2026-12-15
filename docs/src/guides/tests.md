@@ -242,6 +242,8 @@ include ../../../build/test.mk
 | `check/cxx` | `<hx/check.h>` from C++, in both forms: checks that hold, and how often a condition is worked out |
 | `check/arguments` | The checked form's checks for a null pointer in the SDK's calls: each call in turn, its message and the caller's address, with a failed check caught in place of the screen |
 | `check/argument-screen` | The fatal error screen `vdp2_scroll_format` ends on with a null pointer, with the caller's PC and PR |
+| `check/math` | libhxmath's checks for a null pointer, a row a function: each of its pointers in turn in the checked form, as `check/arguments` has them, and in both forms the function's result with every pointer there, the same in the two |
+| `check/math-o0` | The same built without optimisation: the same results, and a failed check of a function of the headers still has its place in the function that made the call |
 
 Every test but the `vdp2`, `text`, `report` and `fatal` ones, `libc/abort`,
 `startup/returned`, every `exception` one but `exception/vectors`, and `check/failed`,

@@ -95,6 +95,20 @@ hx_fix16_t quotient = hx_div_collect();
 > A function that uses the divide unit says so in its comment. None of them is for an interrupt
 > handler.
 
+## Null pointers
+
+No pointer a function is given is a null pointer. The [checked form](checks.md#the-sdks-checks)
+of a build checks every one:
+
+```
+  Check failed in hx_vec3_add
+  result is a null pointer
+```
+
+- The plain form checks none. Address 0 is the BIOS ROM, which reads without a fault.
+- A batch form given a count of 0 reads and writes through none of its pointers, and none is
+  checked.
+
 ## More detail
 
 - API: [`<hx/math.h>`](../api/math_8h.html) states every convention.

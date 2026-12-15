@@ -138,7 +138,7 @@ A call of `list_add` with a null pointer, in the checked form, shows:
 ## The SDK's checks
 
 In the checked form the SDK's calls check the pointers they are given for a null pointer,
-each with `hx_check_argument`:
+with the same two lines on the screen as `hx_check_argument`:
 
 | Header | Checked for a null pointer |
 | --- | --- |
@@ -147,6 +147,7 @@ each with `hx_check_argument`:
 | [`<hx/vdp2.h>`](../api/lib315_2include_2hx_2vdp2_8h.html) | `vdp2_scroll_format`'s `format` |
 | [`<hx/text.h>`](../api/text_8h.html) | The cells and the font's glyphs of `hx_text_cells`. The text, its page and the string of the calls that write text |
 | [`<hx/test.h>`](../api/test_8h.html) | The name of a row and of a note |
+| [`<hx/math.h>`](../api/math_8h.html) | Every pointer of every function of libhxmath. None of a batch form given a count of 0 |
 
 - A pointer that may be null is not checked: a null font is the primary one, and `hx_fatal`
   takes a null message. Each header says which of its pointers are checked.
@@ -154,7 +155,9 @@ each with `hx_check_argument`:
 - In the checked form `memcpy(to, from, 8)` is a call of the function, with its check. In the
   plain form the compiler may expand it in place. A copy the compiler makes on its own, of a
   structure, has no check in either.
-- libhxmath's calls have no check yet.
+- libhxmath's small functions are in its headers, and the checked form expands them in place
+  at every optimisation level. For one of those, PC and PR on the screen are the check's own
+  place, in the function of the program that made the call: `hx_vec3_add` is one.
 - The checked libraries call `hx_fatal`, so the checked form is for a program built with
   `build/program.mk`: [another runtime](../in-depth/build.md#another-runtime).
 

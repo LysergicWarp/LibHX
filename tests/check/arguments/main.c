@@ -11,7 +11,7 @@
 /* The checked form's checks for a null pointer, in every call of the SDK that takes a pointer.
  *
  * A failed check of the kind calls hx_priv_check_argument, and the runtime's goes on to the
- * fatal error screen. This program links one of its own in its place (catch.sx), which keeps
+ * fatal error screen. This program links one of its own in its place (../catch.sx), which keeps
  * the message and the place and comes back. So one run makes every call in turn.
  *
  * A row for each call, of 3 bits: the check failed, with the message the row's name says,

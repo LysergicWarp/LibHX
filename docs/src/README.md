@@ -9,7 +9,8 @@ screen are the code so far.
 ## Libraries
 
 Each library depends only on those below it. `libhx2d` and `libhxio` sit side by side, as do
-`libhxrt` and `libhxmath`: neither of a pair depends on the other.
+`libhxrt` and `libhxmath`: neither of a pair depends on the other. The one exception is the
+[checked form](guides/checks.md) of libhxmath, whose failed checks end in libhxrt.
 
 | Library | Contents | State |
 | --- | --- | --- |

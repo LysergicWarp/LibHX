@@ -9,6 +9,7 @@
  *
  * r7 is what the rotation's sums start from, 0 or half a last place. r3 walks b's translation. */
 
+#include "check.h"
 #include "layout.h"
 
         .text
@@ -17,6 +18,9 @@
         .global _hx_mat_mul_round
         .type _hx_mat_mul_round, @function
 _hx_mat_mul_round:
+        CHECK_POINTER r4, hx_mat_mul_round, a
+        CHECK_POINTER r5, hx_mat_mul_round, b
+        CHECK_POINTER r6, hx_mat_mul_round, result
         mov     #0x20, r7
         bra     .Lmultiply
         shll8   r7
@@ -24,6 +28,9 @@ _hx_mat_mul_round:
         .global _hx_mat_mul
         .type _hx_mat_mul, @function
 _hx_mat_mul:
+        CHECK_POINTER r4, hx_mat_mul, a
+        CHECK_POINTER r5, hx_mat_mul, b
+        CHECK_POINTER r6, hx_mat_mul, result
         mov     #0, r7
 .Lmultiply:
         mov     r5, r3
