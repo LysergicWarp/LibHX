@@ -18,6 +18,7 @@
  *   - A check for a null pointer in the SDK's calls that take a pointer: the memory
  *     functions, hx_cart_require, vdp2_scroll_format, the text calls, the test report's and
  *     libhxmath's. Each header says which of its pointers.
+ *   - libhxmath's checks of the other limits its headers state (<hx/math.h>).
  *
  * A checked library calls hx_fatal, so the checked form is for a program on libhxrt's
  * startup and linker script (build/program.mk).

@@ -6,10 +6,11 @@
 /** @file
  * The math types, their literals, and the conversions between them. */
 
-/* A function of the library's headers checks a pointer it is given with HX_PRIV_MATH_POINTER.
- * The checked form (libhxrt's <hx/check.h>) ends on the fatal error screen for a null pointer,
- * with the function's name and the pointer's. The plain form has no code for it, and takes no
- * header of the runtime's.
+/* A function of the library's headers checks what it is given with HX_PRIV_MATH_CHECK, a
+ * pointer with HX_PRIV_MATH_POINTER, and SR's S bit with HX_PRIV_MATH_S. The checked form
+ * (libhxrt's <hx/check.h>) ends on the fatal error screen when one fails, with the function's
+ * name and what is wrong. The plain form has no code for them, and takes no header of the
+ * runtime's.
  *
  * Such a function is HX_PRIV_MATH_INLINE: static inline, and in the checked form expanded in
  * place at every optimisation level. So the place of a failed check is in the function that
@@ -18,12 +19,30 @@
 #include <hx/check.h>
 
 #define HX_PRIV_MATH_INLINE static inline __attribute__ ((always_inline))
-#define HX_PRIV_MATH_POINTER(function, pointer) \
-        HX_PRIV_CHECK_HERE(function, pointer, #pointer " is a null pointer")
+#define HX_PRIV_MATH_CHECK(function, condition, message) \
+        HX_PRIV_CHECK_HERE(function, condition, message)
+
+/* SR as it is. Its S bit is bit 1 */
+HX_PRIV_MATH_INLINE uint32_t
+hx_priv_math_sr(void)
+{
+        uint32_t sr;
+
+        __asm__ ("stc sr, %0" : "=r" (sr));
+
+        return sr;
+}
+
+#define HX_PRIV_MATH_S_CLEAR ((hx_priv_math_sr() & 2U) == 0)
 #else
 #define HX_PRIV_MATH_INLINE static inline
-#define HX_PRIV_MATH_POINTER(function, pointer) ((void)0)
+#define HX_PRIV_MATH_CHECK(function, condition, message) ((void)0)
 #endif
+
+#define HX_PRIV_MATH_POINTER(function, pointer) \
+        HX_PRIV_MATH_CHECK(function, pointer, #pointer " is a null pointer")
+#define HX_PRIV_MATH_S(function) \
+        HX_PRIV_MATH_CHECK(function, HX_PRIV_MATH_S_CLEAR, "SR's S bit is set")
 
 #ifdef __cplusplus
 extern "C" {

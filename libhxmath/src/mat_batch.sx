@@ -36,6 +36,7 @@ _hx_mat_transform_batch:
         CHECK_POINTER r4, hx_mat_transform_batch, m
         CHECK_POINTER r5, hx_mat_transform_batch, source
         CHECK_POINTER r7, hx_mat_transform_batch, result
+        CHECK_S hx_mat_transform_batch
         mov.l   r8, @-r15
         mov.l   @(HX_MAT_TRANSLATION+HX_VEC3_X, r4), r1
         mov.l   @(HX_MAT_TRANSLATION+HX_VEC3_Y, r4), r3
@@ -82,15 +83,31 @@ _hx_mat_transform_batch:
         .global _hx_mat_project_batch
         .type _hx_mat_project_batch, @function
 _hx_mat_project_batch:
-        tst     r6, r6
-        bt      3f
 #if defined(HX_CHECKED) && HX_CHECKED
+        /* The checks, which a count of 0 has none of. It comes back from here: the end is
+         * further than a branch reaches */
+        tst     r6, r6
+        bf      .Lchecks
+        rts
+        nop
+.Lchecks:
         /* The result is on the stack */
         mov.l   @r15, r0
-#endif
         CHECK_POINTER r4, hx_mat_project_batch, m
         CHECK_POINTER r5, hx_mat_project_batch, source
         CHECK_POINTER r0, hx_mat_project_batch, result
+        CHECK_S hx_mat_project_batch
+
+        /* The divide unit's overflow interrupt is off */
+        mov.l   .Ldivider, r0
+        mov.l   @(SH2_DVCR - SH2_DVSR, r0), r0
+        tst     #SH2_DVCR_OVFIE, r0
+        bt      .Lno_interrupt
+        CHECK_FAILED hx_mat_project_batch, "the divide unit's overflow interrupt is on"
+.Lno_interrupt:
+#endif
+        tst     r6, r6
+        bt      3f
         mov.l   r8, @-r15
         mov.l   r9, @-r15
         mov.l   r10, @-r15

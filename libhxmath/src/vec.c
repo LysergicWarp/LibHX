@@ -123,6 +123,7 @@ hx_fix16_t
 hx_vec3_length(const hx_vec3_t *v)
 {
         CHECK_POINTER(hx_vec3_length, v);
+        CHECK_S(hx_vec3_length);
 
         const uint32_t x = magnitude(v->x);
         const uint32_t y = magnitude(v->y);
@@ -156,6 +157,7 @@ hx_fix16_t
 hx_vec2_length(const hx_vec2_t *v)
 {
         CHECK_POINTER(hx_vec2_length, v);
+        CHECK_S(hx_vec2_length);
 
         const uint32_t x = magnitude(v->x);
         const uint32_t y = magnitude(v->y);

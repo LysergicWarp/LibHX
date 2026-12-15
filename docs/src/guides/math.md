@@ -95,19 +95,26 @@ hx_fix16_t quotient = hx_div_collect();
 > A function that uses the divide unit says so in its comment. None of them is for an interrupt
 > handler.
 
-## Null pointers
+## Checks
 
-No pointer a function is given is a null pointer. The [checked form](checks.md#the-sdks-checks)
-of a build checks every one:
+A function's comment states what it is to be given. The
+[checked form](checks.md#the-sdks-checks) of a build checks it. A null `result` to
+`hx_vec3_add` ends on the fatal error screen with:
 
 ```
   Check failed in hx_vec3_add
   result is a null pointer
 ```
 
-- The plain form checks none. Address 0 is the BIOS ROM, which reads without a fault.
-- A batch form given a count of 0 reads and writes through none of its pointers, and none is
-  checked.
+- Every pointer is checked for a null pointer.
+- The other checks are of limits: a result of `hx_mat_mul` that is one of its operands,
+  `hx_clamp` with `low` above `high`, a point `hx_mat_project` is not for, SR's S bit set.
+  [`<hx/math.h>`](../api/math_8h.html) lists them all, and what is not checked.
+- The plain form checks nothing. Address 0 is the BIOS ROM, which reads without a fault.
+- A batch form given a count of 0 reads and writes through none of its pointers, and nothing
+  is checked.
+- `hx_mat_project_batch` checks no point. One too near comes out with its z right, and the
+  caller drops it by that.
 
 ## More detail
 

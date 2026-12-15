@@ -151,6 +151,8 @@ with the same two lines on the screen as `hx_check_argument`:
 
 - A pointer that may be null is not checked: a null font is the primary one, and `hx_fatal`
   takes a null message. Each header says which of its pointers are checked.
+- libhxmath checks the other limits its headers state too, a result of `hx_mat_mul` that is
+  one of its operands among them: [Math](math.md#checks).
 - The plain form checks none of them. Address 0 is the BIOS ROM, which reads without a fault.
 - In the checked form `memcpy(to, from, 8)` is a call of the function, with its check. In the
   plain form the compiler may expand it in place. A copy the compiler makes on its own, of a

@@ -30,10 +30,12 @@ hx_max(hx_fix16_t a, hx_fix16_t b)
         return (a > b) ? a : b;
 }
 
-/** low is at most high */
-static inline hx_fix16_t
+/** low is at most high: the checked form (<hx/check.h>) checks it */
+HX_PRIV_MATH_INLINE hx_fix16_t
 hx_clamp(hx_fix16_t value, hx_fix16_t low, hx_fix16_t high)
 {
+        HX_PRIV_MATH_CHECK(hx_clamp, low <= high, "low is above high");
+
         return (value < low) ? low : ((value > high) ? high : value);
 }
 

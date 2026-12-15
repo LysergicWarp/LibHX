@@ -39,7 +39,8 @@ record takes PC from PR, so both are that address.
 The SDK's own checks reach it the same way, each from where its place is still known:
 
 - A C function of an archive hands on its return address, as `hx_check_argument` does.
-- An assembly function checks at its entry, where PR is still the caller's.
+- An assembly function checks where PR is still the caller's: at its entry, or further in
+  when it makes no call, as `hx_mat_project` checks its pixels.
 - A function of a header is expanded in place and has no return of its own. Its failed check
   is a call, and that call's own PR is the place: an address in the function of the program
   that made the call. The checked form marks these functions `always_inline`, so that holds

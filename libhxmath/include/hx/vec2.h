@@ -73,6 +73,7 @@ hx_vec2_dot(const hx_vec2_t *a, const hx_vec2_t *b)
 
         HX_PRIV_MATH_POINTER(hx_vec2_dot, a);
         HX_PRIV_MATH_POINTER(hx_vec2_dot, b);
+        HX_PRIV_MATH_S(hx_vec2_dot);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -113,6 +114,7 @@ hx_vec2_length_squared(const hx_vec2_t *v)
         uint32_t low;
 
         HX_PRIV_MATH_POINTER(hx_vec2_length_squared, v);
+        HX_PRIV_MATH_S(hx_vec2_length_squared);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -132,6 +134,7 @@ HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec2_length_squared_fix16(const hx_vec2_t *v)
 {
         HX_PRIV_MATH_POINTER(hx_vec2_length_squared_fix16, v);
+        HX_PRIV_MATH_S(hx_vec2_length_squared_fix16);
 
         return hx_vec2_dot(v, v);
 }

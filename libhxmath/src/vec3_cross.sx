@@ -19,6 +19,8 @@ _hx_vec3_cross:
         CHECK_POINTER r4, hx_vec3_cross, a
         CHECK_POINTER r5, hx_vec3_cross, b
         CHECK_POINTER r6, hx_vec3_cross, result
+        CHECK_APART r6, r4, hx_vec3_cross, "result may not be a"
+        CHECK_APART r6, r5, hx_vec3_cross, "result may not be b"
         /* x: a's y by b's z, less a's z by b's y */
         mov.l   @(HX_VEC3_Y, r4), r0
         mov.l   @(HX_VEC3_Z, r5), r1

@@ -21,6 +21,9 @@ _hx_mat_mul_round:
         CHECK_POINTER r4, hx_mat_mul_round, a
         CHECK_POINTER r5, hx_mat_mul_round, b
         CHECK_POINTER r6, hx_mat_mul_round, result
+        CHECK_APART r6, r4, hx_mat_mul_round, "result may not be a"
+        CHECK_APART r6, r5, hx_mat_mul_round, "result may not be b"
+        CHECK_S hx_mat_mul_round
         mov     #0x20, r7
         bra     .Lmultiply
         shll8   r7
@@ -31,6 +34,9 @@ _hx_mat_mul:
         CHECK_POINTER r4, hx_mat_mul, a
         CHECK_POINTER r5, hx_mat_mul, b
         CHECK_POINTER r6, hx_mat_mul, result
+        CHECK_APART r6, r4, hx_mat_mul, "result may not be a"
+        CHECK_APART r6, r5, hx_mat_mul, "result may not be b"
+        CHECK_S hx_mat_mul
         mov     #0, r7
 .Lmultiply:
         mov     r5, r3

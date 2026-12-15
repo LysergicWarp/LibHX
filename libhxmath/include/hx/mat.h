@@ -10,7 +10,7 @@
  * may not.
  *
  * The checked form (<hx/check.h>) checks every pointer a function here is given for a null
- * pointer, and the plain form checks none. */
+ * pointer, and the limits <hx/math.h> lists. The plain form checks nothing. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -23,10 +23,10 @@ void hx_mat_zero(hx_mat_t *result);
 
 /** a by b: b is applied to the point first. Each word of the rotation and each coordinate of the
  * translation is its products summed whole, then rounded down once. The result is neither a nor
- * b */
+ * b: the checked form checks it */
 void hx_mat_mul(const hx_mat_t *a, const hx_mat_t *b, hx_mat_t *result);
 /** hx_mat_mul with each sum rounded to the nearest, a half going up. The result is neither a nor
- * b */
+ * b: the checked form checks it */
 void hx_mat_mul_round(const hx_mat_t *a, const hx_mat_t *b, hx_mat_t *result);
 
 /** The rotation transposed, no translation */
@@ -142,9 +142,28 @@ void hx_mat_rotation_yxz_fast(hx_angle_t y, hx_angle_t x, hx_angle_t z, hx_mat_t
 void hx_mat_translate(const hx_mat_t *m, const hx_vec3_t *v, hx_mat_t *result);
 
 /* The view below, the roll given as the sine and cosine of the roll negated, or as 0 for no
- * roll. It checks no pointer: the two below do */
+ * roll. It checks nothing: the two below do */
 void hx_priv_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, const hx_sincos_t *roll,
     hx_mat_t *result);
+
+#if defined(HX_CHECKED) && HX_CHECKED
+/* Whether two coordinates are under 32768 apart: their difference fits */
+HX_PRIV_MATH_INLINE int
+hx_priv_mat_near(hx_fix16_t a, hx_fix16_t b)
+{
+        const int64_t apart = (int64_t)b - a;
+
+        return apart > INT32_MIN && apart <= INT32_MAX;
+}
+#endif
+
+/* The look-at's check of its two points, on every axis */
+#define HX_PRIV_MAT_LOOKAT_NEAR(function, eye, target) \
+        HX_PRIV_MATH_CHECK(function, \
+            hx_priv_mat_near((eye)->x, (target)->x) && \
+            hx_priv_mat_near((eye)->y, (target)->y) && \
+            hx_priv_mat_near((eye)->z, (target)->z), \
+            "eye and target are 32768 or more apart")
 
 /** The view of a camera at eye that looks at target: target comes out on +z, eye at (0, 0, 0).
  * The camera stays level, its x along the ground, then turns about its line of sight by roll,
@@ -157,13 +176,14 @@ void hx_priv_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, const hx_
  *
  * Straight along y the camera has no level: it is then taken as facing +z ahead of its tilt. With
  * target at eye it faces +z. The two are under 32768 apart on every axis: past that the
- * difference does not fit and the view faces elsewhere */
+ * difference does not fit and the view faces elsewhere. The checked form checks it */
 HX_PRIV_MATH_INLINE void
 hx_mat_lookat(const hx_vec3_t *eye, const hx_vec3_t *target, hx_angle_t roll, hx_mat_t *result)
 {
         HX_PRIV_MATH_POINTER(hx_mat_lookat, eye);
         HX_PRIV_MATH_POINTER(hx_mat_lookat, target);
         HX_PRIV_MATH_POINTER(hx_mat_lookat, result);
+        HX_PRIV_MAT_LOOKAT_NEAR(hx_mat_lookat, eye, target);
 
         if (roll == 0) {
                 hx_priv_mat_lookat(eye, target, 0, result);
@@ -183,6 +203,7 @@ hx_mat_lookat_fast(const hx_vec3_t *eye, const hx_vec3_t *target, hx_angle_t rol
         HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, eye);
         HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, target);
         HX_PRIV_MATH_POINTER(hx_mat_lookat_fast, result);
+        HX_PRIV_MAT_LOOKAT_NEAR(hx_mat_lookat_fast, eye, target);
 
         hx_priv_mat_lookat(eye, target,
             (roll == 0) ? 0 : &hx_priv_sincos[(uint16_t)-roll >> 4], result);
@@ -203,7 +224,8 @@ void hx_mat_transform_vector(const hx_mat_t *m, const hx_vec3_t *v, hx_vec3_t *r
  * one of the exact pixel rounded down, on either side.
  *
  * z is above distance / 32768, and each of x and y fits 16 bits: a point too near or far off the
- * screen is the caller's to drop ahead of the call. Uses the divide unit */
+ * screen is the caller's to drop ahead of the call. The checked form checks the three. Uses the
+ * divide unit */
 hx_fix16_t hx_mat_project(const hx_mat_t *m, const hx_vtx_t *v, hx_fix16_t distance,
     hx_screen_t *result);
 
@@ -226,7 +248,7 @@ void hx_mat_transform_batch(const hx_mat_t *m, const hx_vtx_t *source, uint32_t 
  * under n * 32768 / distance, so such a point is kept out ahead of the call.
  *
  * Uses the divide unit, whose overflow interrupt is taken as off, as a reset leaves it: a
- * point too near overflows it */
+ * point too near overflows it. The checked form checks that it is off, and checks no point */
 void hx_mat_project_batch(const hx_mat_t *m, const hx_vtx_t *source, uint32_t count,
     hx_fix16_t distance, hx_projected_t *result);
 
@@ -235,10 +257,14 @@ void hx_mat_project_batch(const hx_mat_t *m, const hx_vtx_t *source, uint32_t co
 /** The distance of a screen that many pixels wide that fills that angle of view, for
  * hx_mat_project. The angle is under half a turn and wide enough for the distance to stay under
  * 32768: 114 or more for a screen 352 wide. A narrower one, 0 and 1 among them, gives what the
- * divide unit gives. The distance is as exact as hx_tan of half the angle. Uses the divide unit */
-static inline hx_fix16_t
+ * divide unit gives. The checked form checks that it is under half a turn. The distance is as
+ * exact as hx_tan of half the angle. Uses the divide unit */
+HX_PRIV_MATH_INLINE hx_fix16_t
 hx_view_distance(int32_t width, hx_angle_t angle)
 {
+        HX_PRIV_MATH_CHECK(hx_view_distance, (uint16_t)angle < 0x8000U,
+            "angle is half a turn or more");
+
         const hx_fix16_t half = (hx_fix16_t)((uint32_t)width << 15);
 
         return hx_div(half, hx_tan((hx_angle_t)((uint16_t)angle >> 1)));

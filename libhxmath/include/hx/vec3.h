@@ -76,6 +76,7 @@ hx_vec3_dot(const hx_vec3_t *a, const hx_vec3_t *b)
 
         HX_PRIV_MATH_POINTER(hx_vec3_dot, a);
         HX_PRIV_MATH_POINTER(hx_vec3_dot, b);
+        HX_PRIV_MATH_S(hx_vec3_dot);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -102,6 +103,7 @@ hx_vec3_length_squared(const hx_vec3_t *v)
         uint32_t low;
 
         HX_PRIV_MATH_POINTER(hx_vec3_length_squared, v);
+        HX_PRIV_MATH_S(hx_vec3_length_squared);
 
         __asm__ ("clrmac\n"
                  "\tmac.l @%[a]+, @%[b]+\n"
@@ -122,6 +124,7 @@ HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec3_length_squared_fix16(const hx_vec3_t *v)
 {
         HX_PRIV_MATH_POINTER(hx_vec3_length_squared_fix16, v);
+        HX_PRIV_MATH_S(hx_vec3_length_squared_fix16);
 
         return hx_vec3_dot(v, v);
 }
@@ -145,6 +148,7 @@ HX_PRIV_MATH_INLINE hx_fix16_t
 hx_vec3_length_fast(const hx_vec3_t *v)
 {
         HX_PRIV_MATH_POINTER(hx_vec3_length_fast, v);
+        HX_PRIV_MATH_S(hx_vec3_length_fast);
 
         const uint64_t square = hx_vec3_length_squared(v);
         const uint32_t whole = (uint32_t)(square >> 32);
@@ -169,7 +173,7 @@ hx_vec3_length_fast(const hx_vec3_t *v)
 hx_fix16_t hx_vec3_distance(const hx_vec3_t *a, const hx_vec3_t *b);
 
 /** a cross b: x by y is z. Each coordinate is two products taken apart whole, then rounded down
- * once. The result is neither a nor b */
+ * once. The result is neither a nor b: the checked form checks it */
 void hx_vec3_cross(const hx_vec3_t *a, const hx_vec3_t *b, hx_vec3_t *result);
 
 /** v at the length of one. A vector of any size, (0, 0, 0) stays as it is. The result may be v.

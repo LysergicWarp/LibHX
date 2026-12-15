@@ -62,6 +62,7 @@ _hx_mat_transpose:
 _hx_mat_invert_rigid:
         CHECK_POINTER r4, hx_mat_invert_rigid, m
         CHECK_POINTER r5, hx_mat_invert_rigid, result
+        CHECK_S hx_mat_invert_rigid
         add     #-36, r15
         mov.w   @r4+, r0
         placed  0, 0
